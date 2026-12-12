@@ -2,274 +2,947 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IKIMI Drive Pro · 个人加密云盘</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IKIMI Drive Pro · 安全云盘与在线 Office</title>
+  <!-- 仅引用国内阿里 npmmirror 镜像源，零国外 CDN 依赖 -->
+  <script src="https://registry.npmmirror.com/jszip/3.10.1/files/dist/jszip.min.js" defer></script>
+  <script src="https://registry.npmmirror.com/docx-preview/0.4.0/files/dist/docx-preview.min.js" defer></script>
+  <script src="https://registry.npmmirror.com/xlsx/0.18.5/files/dist/xlsx.full.min.js" defer></script>
   <style>
     :root {
-      --bg-app: #f3f6fb;
-      --bg-surface: rgba(255, 255, 255, 0.88);
-      --bg-solid: #ffffff;
-      --bg-subtle: #eef2f8;
-      --border: rgba(15, 23, 42, 0.08);
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --accent: #2563eb;
+      --bg: #f3f6fb;
+      --bg-grad-1: rgba(59, 130, 246, 0.09);
+      --bg-grad-2: rgba(99, 102, 241, 0.08);
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-solid: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: rgba(148, 163, 184, 0.25);
+      --border-strong: rgba(148, 163, 184, 0.42);
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.11);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.11);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.12);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.16);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
     }
+
     html.dark {
-      --bg-app: #0b1120;
-      --bg-surface: rgba(17, 24, 39, 0.86);
-      --bg-solid: #111827;
-      --bg-subtle: #1e293b;
-      --border: rgba(148, 163, 184, 0.14);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #3b82f6;
+      --bg: #0b1120;
+      --bg-grad-1: rgba(37, 99, 235, 0.16);
+      --bg-grad-2: rgba(124, 58, 237, 0.14);
+      --surface: rgba(15, 23, 42, 0.84);
+      --surface-solid: #111827;
+      --surface-2: #1e293b;
+      --surface-hover: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --violet-soft: rgba(139, 92, 246, 0.18);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background:
-        radial-gradient(circle at 10% 10%, rgba(59,130,246,0.09), transparent 36%),
-        radial-gradient(circle at 90% 15%, rgba(16,185,129,0.07), transparent 34%),
-        var(--bg-app);
-      color: var(--text-main);
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 0% 0%, var(--bg-grad-1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, var(--bg-grad-2) 0px, transparent 50%);
+      color: var(--text);
       height: 100vh;
       overflow: hidden;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
     }
-    .glass {
-      background: var(--bg-surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-color: var(--border);
-    }
-    .solid { background: var(--bg-solid); border-color: var(--border); }
-    .subtle { background: var(--bg-subtle); border-color: var(--border); }
-    .muted { color: var(--text-muted); }
 
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+
+    /* Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    /* Layout */
+    .app-shell { display: flex; width: 100%; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 14px;
+      z-index: 20;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #6366f1);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--text-2); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+
+    .upload-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 13px; font-weight: 600; border-radius: var(--radius-sm);
+      padding: 9px 12px; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-emerald { background: var(--emerald); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22); }
+    .btn-emerald:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-soft { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-soft:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); }
+    .btn-danger:hover { background: var(--rose); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 9px; }
+
+    .nav-section-label {
+      font-size: 11px; font-weight: 700; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 10px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+      color: var(--text-2); transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-item-left { display: flex; align-items: center; gap: 9px; }
+    .nav-badge {
+      font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px;
+      background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+    }
+    .nav-item.active .nav-badge { background: rgba(37, 99, 235, 0.16); color: var(--primary); border-color: transparent; }
+
+    .sidebar-spacer { flex: 1; }
+
+    .stats-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .stats-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .stats-bar { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; margin: 8px 0; }
+    .stats-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2563eb, #10b981); width: 12%; transition: width 0.3s ease; }
+    .stats-meta { display: flex; justify-content: space-between; color: var(--text-2); font-size: 11px; }
+
+    .auth-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .auth-info { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+    .status-dot.on { background: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+
+    /* Main Area */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; position: relative; }
+
+    .topbar {
+      height: 62px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 20px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .mobile-menu-btn { display: none; }
+
+    .search-box {
+      position: relative; flex: 1; max-width: 420px;
+      display: flex; align-items: center;
+    }
+    .search-box svg { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; }
+    .search-input {
+      width: 100%; height: 38px; padding: 0 14px 0 36px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: 13.5px; outline: none;
+      transition: all 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: var(--surface-solid); }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    /* Subbar: Breadcrumbs + New Menu + View Toggle */
+    .subbar {
+      padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .breadcrumbs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13.5px; }
+    .crumb {
+      padding: 4px 8px; border-radius: 7px; color: var(--text-2); font-weight: 500;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .crumb:hover { background: var(--surface-hover); color: var(--text); }
+    .crumb.current { color: var(--text); font-weight: 700; }
+
+    .subbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Dropdown */
+    .dropdown { position: relative; }
+    .dropdown-menu {
+      position: absolute; right: 0; top: calc(100% + 6px);
+      width: 210px; background: var(--surface-solid);
+      border: 1px solid var(--border-strong); border-radius: 12px;
+      box-shadow: var(--shadow-lg); padding: 6px; z-index: 60;
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; text-align: left;
+      color: var(--text); transition: background 0.12s;
+    }
+    .dropdown-item:hover { background: var(--surface-hover); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+
+    /* Demo Banner */
+    .demo-banner {
+      margin: 0 20px 8px; padding: 9px 14px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.12), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(37, 99, 235, 0.24);
+      font-size: 12.5px; color: var(--text);
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .demo-banner.show { display: flex; }
+    .demo-banner code {
+      background: var(--surface-solid); padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border); font-family: ui-monospace, monospace; font-size: 12px;
+    }
+
+    /* Batch Bar */
+    .batch-bar {
+      margin: 0 20px 10px; padding: 9px 14px; border-radius: 11px;
+      background: var(--surface-solid); border: 1px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .batch-bar.show { display: flex; }
+
+    /* File Content */
+    .content-scroll { flex: 1; overflow-y: auto; padding: 4px 20px 28px; }
+
+    .grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+      gap: 14px;
+    }
 
     .file-card {
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: all 0.16s ease;
+      cursor: pointer; user-select: none;
     }
     .file-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(37, 99, 235, 0.45);
-      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.18);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
     }
-    .file-card.selected, .file-row.selected {
-      background: rgba(37, 99, 235, 0.08) !important;
-      border-color: rgba(37, 99, 235, 0.55) !important;
+    .file-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px var(--primary-soft);
     }
-    .drop-active {
-      box-shadow: inset 0 0 0 3px #3b82f6;
-      background: rgba(59, 130, 246, 0.05);
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .file-icon-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ic-folder { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+    .ic-word   { background: rgba(37, 99, 235, 0.14); color: #2563eb; }
+    .ic-excel  { background: rgba(5, 150, 105, 0.14); color: #059669; }
+    .ic-ppt    { background: rgba(234, 88, 12, 0.14); color: #ea580c; }
+    .ic-pdf    { background: rgba(225, 29, 72, 0.14); color: #e11d48; }
+    .ic-img    { background: rgba(124, 58, 237, 0.14); color: #7c3aed; }
+    .ic-video  { background: rgba(219, 39, 119, 0.14); color: #db2777; }
+    .ic-audio  { background: rgba(8, 145, 178, 0.14); color: #0891b2; }
+    .ic-text   { background: rgba(71, 85, 105, 0.14); color: #475569; }
+    .ic-other  { background: rgba(100, 116, 139, 0.14); color: #64748b; }
+
+    .card-badges { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    }
+    .badge-e2ee { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-lock { background: var(--amber-soft); color: var(--amber); }
+    .badge-office { background: var(--primary-soft); color: var(--primary); }
+
+    .file-name {
+      font-size: 13.5px; font-weight: 600; color: var(--text);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .file-meta { font-size: 11.5px; color: var(--text-2); display: flex; justify-content: space-between; align-items: center; }
+
+    .card-actions {
+      display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .mini-btn {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-2); transition: all 0.12s;
+    }
+    .mini-btn:hover { background: var(--surface-hover); color: var(--primary); }
+    .mini-btn.danger:hover { background: var(--rose-soft); color: var(--rose); }
+
+    .check-box {
+      width: 18px; height: 18px; border-radius: 5px;
+      border: 1.5px solid var(--border-strong); background: var(--surface-solid);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: transparent; transition: all 0.12s;
+    }
+    .file-card.selected .check-box, .list-row.selected .check-box {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+
+    /* List View */
+    .list-table {
+      width: 100%; border-collapse: separate; border-spacing: 0 6px;
+    }
+    .list-table th {
+      text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2);
+      padding: 6px 12px;
+    }
+    .list-row {
+      background: var(--surface); border: 1px solid var(--border);
+      transition: all 0.14s; cursor: pointer;
+    }
+    .list-row td {
+      padding: 10px 12px; font-size: 13.5px;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .list-row td:first-child { border-left: 1px solid var(--border); border-radius: 11px 0 0 11px; }
+    .list-row td:last-child { border-right: 1px solid var(--border); border-radius: 0 11px 11px 0; }
+    .list-row:hover td { background: var(--surface-hover); border-color: var(--primary); }
+    .list-row.selected td { background: var(--primary-soft); border-color: var(--primary); }
+
+    .empty-state {
+      text-align: center; padding: 70px 20px; color: var(--text-2);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+
+    /* Dropzone Overlay */
+    .drop-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(37, 99, 235, 0.18); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+    }
+    .drop-overlay.show { display: flex; }
+    .drop-box {
+      background: var(--surface-solid); border: 2px dashed var(--primary);
+      border-radius: 20px; padding: 40px 56px; text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Modals */
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-radius: 16px; box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 440px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer {
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2);
+    }
+
+    .field-label { font-size: 12.5px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; display: block; }
+    .input {
+      width: 100%; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface-2);
+      font-size: 13.5px; outline: none;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: var(--surface-solid); }
+
+    /* Fullscreen Preview & Office Studio Modal */
+    .studio-mask {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .studio-mask.open { display: flex; }
+    .studio-box {
+      width: 100%; max-width: 1220px; height: 92vh;
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-radius: 16px; box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .studio-header {
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface-2);
+    }
+    .studio-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .studio-title { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; }
+    .studio-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .studio-body { flex: 1; overflow: auto; position: relative; background: var(--bg); display: flex; flex-direction: column; }
+
+    /* Word Preview & Editor */
+    .docx-stage { flex: 1; overflow: auto; padding: 24px; background: #e2e8f0; }
+    html.dark .docx-stage { background: #0f172a; }
+    .docx-stage .docx-wrapper { background: transparent !important; padding: 0 !important; }
+    .docx-stage .docx-wrapper > section.docx { box-shadow: 0 8px 30px rgba(0,0,0,0.12) !important; margin-bottom: 18px !important; }
+
+    .word-editor-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .fmt-toolbar {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      padding: 8px 16px; background: var(--surface-solid); border-bottom: 1px solid var(--border);
+    }
+    .fmt-btn {
+      padding: 5px 9px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+      color: var(--text-2); border: 1px solid transparent;
+    }
+    .fmt-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border); }
+    .fmt-sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+    .word-paper-scroll { flex: 1; overflow: auto; padding: 26px 16px; background: #e2e8f0; }
+    html.dark .word-paper-scroll { background: #0f172a; }
+    .word-paper {
+      max-width: 816px; min-height: 920px; margin: 0 auto;
+      background: #ffffff; color: #0f172a;
+      padding: 54px 62px; border-radius: 4px;
+      box-shadow: 0 10px 34px rgba(15, 23, 42, 0.12);
+      outline: none; line-height: 1.75; font-size: 15px;
+    }
+    .word-paper h1 { font-size: 24px; font-weight: 700; margin: 0 0 14px; color: #0f172a; }
+    .word-paper h2 { font-size: 19px; font-weight: 700; margin: 18px 0 10px; color: #1e293b; }
+    .word-paper p { margin: 0 0 10px; }
+    .word-paper ul, .word-paper ol { margin: 8px 0 12px 24px; }
+    .word-paper table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    .word-paper td, .word-paper th { border: 1px solid #cbd5e1; padding: 6px 10px; }
+
+    /* Excel Editor */
+    .excel-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--surface-solid); }
+    .excel-formula-bar {
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+      border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 12.5px;
+    }
+    .cell-ref {
+      min-width: 54px; text-align: center; font-weight: 700; padding: 4px 8px;
+      border-radius: 6px; background: var(--surface-solid); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+    }
+    .excel-grid-scroll { flex: 1; overflow: auto; }
+    .excel-table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 13px; }
+    .excel-table th {
+      position: sticky; top: 0; z-index: 3;
+      background: var(--surface-2); color: var(--text-2); font-weight: 700;
+      border: 1px solid var(--border-strong); padding: 6px 10px; text-align: center; min-width: 110px;
+    }
+    .excel-table th.row-hdr {
+      position: sticky; left: 0; z-index: 4; min-width: 44px; width: 44px;
+    }
+    .excel-table td.row-num {
+      position: sticky; left: 0; z-index: 2;
+      background: var(--surface-2); color: var(--text-2); font-weight: 600;
+      text-align: center; border: 1px solid var(--border-strong); width: 44px;
+    }
+    .excel-table td.cell {
+      border: 1px solid var(--border); padding: 0; min-width: 110px; background: var(--surface-solid);
+    }
+    .excel-table td.cell input {
+      width: 100%; height: 32px; border: none; outline: none; padding: 0 8px;
+      background: transparent; font-size: 13px; color: var(--text);
+    }
+    .excel-table td.cell input:focus {
+      box-shadow: inset 0 0 0 2px var(--primary);
+      background: var(--primary-soft);
+    }
+    .excel-sheets-bar {
+      display: flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-top: 1px solid var(--border); background: var(--surface-2); overflow-x: auto;
+    }
+    .sheet-tab {
+      padding: 5px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+      color: var(--text-2); background: var(--surface-solid); border: 1px solid var(--border);
+    }
+    .sheet-tab.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+    /* PPT Preview & Editor */
+    .ppt-wrap { flex: 1; display: flex; overflow: hidden; }
+    .ppt-thumbs {
+      width: 210px; flex-shrink: 0; overflow-y: auto;
+      background: var(--surface-2); border-right: 1px solid var(--border);
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ppt-thumb {
+      border: 2px solid var(--border); border-radius: 9px; padding: 8px 10px;
+      background: var(--surface-solid); cursor: pointer; transition: all 0.14s;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .ppt-thumb:hover { border-color: var(--primary); }
+    .ppt-thumb.active { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .ppt-thumb-num { font-size: 11px; font-weight: 700; color: var(--text-3); display: flex; justify-content: space-between; }
+    .ppt-thumb-title { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ppt-stage {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; overflow: auto; background: #1e293b; gap: 16px;
+    }
+    .ppt-slide-canvas {
+      width: 100%; max-width: 860px; aspect-ratio: 16 / 9;
+      border-radius: 12px; padding: 48px 56px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .ppt-theme-blue { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; }
+    .ppt-theme-light { background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%); color: #0f172a; }
+    .ppt-theme-emerald { background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%); color: #ffffff; }
+    .ppt-theme-violet { background: linear-gradient(135deg, #2e1065 0%, #5b21b6 100%); color: #ffffff; }
+    .ppt-slide-title { font-size: 34px; font-weight: 800; line-height: 1.25; margin-bottom: 22px; }
+    .ppt-slide-bullets { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 19px; line-height: 1.5; opacity: 0.94; }
+    .ppt-slide-bullets li { display: flex; align-items: flex-start; gap: 10px; }
+    .ppt-slide-bullets li::before { content: "▸"; opacity: 0.7; flex-shrink: 0; }
+    .ppt-slide-footer {
+      position: absolute; bottom: 18px; right: 26px; font-size: 12px; opacity: 0.55;
+      font-weight: 600;
+    }
+    .ppt-editor-panel {
+      width: 100%; max-width: 860px; background: var(--surface-solid);
+      border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .ppt-nav-bar { display: flex; align-items: center; gap: 10px; color: #e2e8f0; font-size: 13px; font-weight: 600; }
+
+    /* Text / Code Editor */
+    .text-editor {
+      flex: 1; width: 100%; border: none; outline: none; resize: none;
+      padding: 20px 24px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px; line-height: 1.7; background: var(--surface-solid); color: var(--text);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 8px;
+      animation: fadeUp 0.2s ease;
+    }
+    .toast.ok { background: #065f46; }
+    .toast.err { background: #9f1239; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Mobile Responsive */
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .ppt-wrap { flex-direction: column; }
+      .ppt-thumbs { width: 100%; height: 110px; flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); }
+      .ppt-thumb { min-width: 150px; }
+      .ppt-slide-canvas { padding: 24px; }
+      .ppt-slide-title { font-size: 22px; margin-bottom: 12px; }
+      .ppt-slide-bullets { font-size: 14px; gap: 6px; }
     }
   </style>
 </head>
-<body class="flex h-screen text-sm">
-
-  <!-- Left Sidebar -->
-  <aside id="sidebar" class="hidden md:flex flex-col w-60 glass border-r shrink-0 p-3.5 gap-3 z-20">
-    <!-- Brand -->
-    <div class="flex items-center justify-between px-1.5 pt-1">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
-          <i data-lucide="hard-drive" class="w-4 h-4"></i>
-        </div>
-        <div>
-          <div class="font-bold text-sm tracking-tight leading-tight">IKIMI Drive</div>
-          <div class="text-[10px] muted">AES-256 加密云盘</div>
-        </div>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-logo" id="brandIcon"></div>
+      <div>
+        <div class="brand-title">IKIMI Drive Pro</div>
+        <div class="brand-sub">Cloudflare R2 · E2EE · Office</div>
       </div>
-      <button id="btn-theme" class="p-1.5 rounded-lg subtle border hover:border-blue-400 transition" title="切换深浅色主题">
-        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+    </div>
+
+    <div class="upload-group">
+      <button class="btn btn-primary" id="btnUploadNormal">
+        <span data-icon="upload"></span>上传文件
+      </button>
+      <button class="btn btn-emerald" id="btnUploadEnc" title="浏览器本地 AES-256-GCM 加密后上传">
+        <span data-icon="shield"></span>加密上传
       </button>
     </div>
 
-    <!-- Primary Upload Button -->
-    <div class="grid grid-cols-2 gap-1.5">
-      <button id="btn-upload-normal" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium flex items-center justify-center gap-1.5 shadow-sm transition">
-        <i data-lucide="upload" class="w-3.5 h-3.5"></i> 上传
+    <div class="nav-section-label">文件分类</div>
+    <nav class="nav-list" id="catNav">
+      <button class="nav-item active" data-cat="all">
+        <span class="nav-item-left"><span data-icon="folder"></span>全部文件</span>
+        <span class="nav-badge" id="cnt-all">0</span>
       </button>
-      <button id="btn-upload-enc" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center justify-center gap-1.5 shadow-sm transition" title="浏览器本地 AES-256-GCM 加密后上传">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 加密上传
+      <button class="nav-item" data-cat="office">
+        <span class="nav-item-left"><span data-icon="fileText"></span>Office 文档</span>
+        <span class="nav-badge" id="cnt-office">0</span>
       </button>
-    </div>
-
-    <!-- Category Navigation -->
-    <nav class="space-y-1 flex-1 overflow-y-auto">
-      <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider muted">文件视图</div>
-      <button data-cat="all" class="cat-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300">
-        <i data-lucide="folder-open" class="w-4 h-4"></i> 全部文件
+      <button class="nav-item" data-cat="image">
+        <span class="nav-item-left"><span data-icon="image"></span>图片图库</span>
+        <span class="nav-badge" id="cnt-image">0</span>
       </button>
-      <button data-cat="encrypted" class="cat-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-slate-200/50 dark:hover:bg-slate-800/70">
-        <i data-lucide="lock" class="w-4 h-4 text-emerald-500"></i> 加密保险箱
+      <button class="nav-item" data-cat="media">
+        <span class="nav-item-left"><span data-icon="video"></span>音视频</span>
+        <span class="nav-badge" id="cnt-media">0</span>
       </button>
-      <button data-cat="image" class="cat-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-slate-200/50 dark:hover:bg-slate-800/70">
-        <i data-lucide="image" class="w-4 h-4 text-pink-500"></i> 图片相册
-      </button>
-      <button data-cat="media" class="cat-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-slate-200/50 dark:hover:bg-slate-800/70">
-        <i data-lucide="play-circle" class="w-4 h-4 text-purple-500"></i> 视频与音频
-      </button>
-      <button data-cat="doc" class="cat-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-slate-200/50 dark:hover:bg-slate-800/70">
-        <i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i> 文档与笔记
+      <button class="nav-item" data-cat="encrypted">
+        <span class="nav-item-left"><span data-icon="lock"></span>端到端加密</span>
+        <span class="nav-badge" id="cnt-encrypted">0</span>
       </button>
     </nav>
 
-    <!-- Storage Dashboard Card -->
-    <div class="subtle border rounded-2xl p-3 space-y-2">
-      <div class="flex items-center justify-between text-xs">
-        <span class="font-semibold">R2 存储概览</span>
-        <button id="btn-sync-r2" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1" title="扫描并同步 R2 桶内未索引文件">
-          <i data-lucide="refresh-cw" class="w-3 h-3"></i> 同步
-        </button>
+    <div class="sidebar-spacer"></div>
+
+    <div class="stats-card">
+      <div class="stats-row">
+        <span style="font-weight:700;">R2 存储概览</span>
+        <span id="statSize" style="font-weight:700;color:var(--primary);">0 B</span>
       </div>
-      <div class="text-base font-bold" id="stat-size">0 B</div>
-      <div class="grid grid-cols-3 gap-1 text-[10px] muted text-center pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
-        <div><div id="stat-files" class="font-semibold text-xs text-slate-800 dark:text-slate-200">0</div>文件</div>
-        <div><div id="stat-folders" class="font-semibold text-xs text-slate-800 dark:text-slate-200">0</div>目录</div>
-        <div><div id="stat-enc" class="font-semibold text-xs text-emerald-600 dark:text-emerald-400">0</div>已加密</div>
+      <div class="stats-bar"><div class="stats-fill" id="statFill"></div></div>
+      <div class="stats-meta">
+        <span id="statCounts">0 文件 · 0 目录</span>
+        <span id="statEnc">0 加密</span>
       </div>
     </div>
 
-    <!-- Admin Security Badge -->
-    <button id="btn-auth" class="w-full py-2 px-3 rounded-xl solid border hover:border-blue-400 flex items-center justify-between text-xs transition">
-      <span class="flex items-center gap-2">
-        <span id="auth-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-        <span id="auth-label" class="font-medium">访客模式 · 点击解锁</span>
-      </span>
-      <i data-lucide="key-round" class="w-3.5 h-3.5 muted"></i>
-    </button>
+    <div class="auth-card">
+      <div class="auth-info">
+        <span class="status-dot" id="authDot"></span>
+        <span id="authLabel">访客模式</span>
+      </div>
+      <button class="btn btn-soft btn-sm" id="btnAuth">管理员登录</button>
+    </div>
   </aside>
 
   <!-- Main Workspace -->
-  <main id="drop-zone" class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-    <!-- Top Header Bar -->
-    <header class="glass border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0 z-10">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
-        <button id="btn-mobile-nav" class="md:hidden p-1.5 rounded-lg subtle border">
-          <i data-lucide="menu" class="w-4 h-4"></i>
-        </button>
-        <!-- Breadcrumbs -->
-        <div id="breadcrumbs" class="flex items-center gap-1 text-xs font-medium overflow-x-auto whitespace-nowrap"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-soft btn-icon mobile-menu-btn" id="btnMobileMenu" title="菜单"></button>
+        <div class="search-box">
+          <span data-icon="search"></span>
+          <input id="searchInput" class="search-input" type="text" placeholder="搜索文件名、文档、表格、PPT..." />
+        </div>
       </div>
-
-      <!-- Search & View Controls -->
-      <div class="flex items-center gap-2 shrink-0 flex-wrap">
-        <div class="relative">
-          <i data-lucide="search" class="w-3.5 h-3.5 muted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" placeholder="搜索文件名..." class="solid border rounded-xl pl-8 pr-3 py-1.5 text-xs w-40 sm:w-52 outline-none focus:ring-2 focus:ring-blue-500/35 transition" />
-        </div>
-        <select id="sort-select" class="solid border rounded-xl px-2.5 py-1.5 text-xs outline-none">
-          <option value="name_asc">名称 A→Z</option>
-          <option value="time_desc">最新上传</option>
-          <option value="size_desc">体积从大到小</option>
-        </select>
-        <div class="flex solid border rounded-xl p-0.5">
-          <button id="btn-view-grid" class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300" title="网格卡片视图">
-            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-          </button>
-          <button id="btn-view-list" class="p-1.5 rounded-lg muted hover:text-slate-900 dark:hover:text-white" title="详细列表视图">
-            <i data-lucide="list" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-        <button id="btn-new-folder" class="px-2.5 py-1.5 rounded-xl solid border hover:border-blue-400 text-xs font-medium flex items-center gap-1">
-          <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-amber-500"></i>
-          <span class="hidden sm:inline">新建文件夹</span>
-        </button>
-        <button id="btn-new-note" class="px-2.5 py-1.5 rounded-xl solid border hover:border-blue-400 text-xs font-medium flex items-center gap-1">
-          <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-blue-500"></i>
-          <span class="hidden sm:inline">新建文档</span>
-        </button>
+      <div class="topbar-right">
+        <button class="btn btn-soft btn-icon" id="btnSync" title="同步 R2 桶已有对象"></button>
+        <button class="btn btn-soft btn-icon" id="btnRefresh" title="刷新列表"></button>
+        <button class="btn btn-soft btn-icon" id="btnTheme" title="切换深色/浅色主题"></button>
       </div>
     </header>
 
-    <!-- Batch Selection / Clipboard Bar -->
-    <div id="batch-bar" class="hidden bg-blue-50/90 dark:bg-blue-950/60 border-b border-blue-200 dark:border-blue-900 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-      <div class="flex items-center gap-2 font-medium text-blue-800 dark:text-blue-200">
-        <span id="batch-count">已选 0 项</span>
-        <button id="btn-select-all" class="underline text-[11px]">全选</button>
-        <button id="btn-clear-sel" class="underline text-[11px]">取消</button>
-      </div>
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button id="btn-batch-copy" class="px-2.5 py-1 rounded-lg solid border text-xs">复制</button>
-        <button id="btn-batch-move" class="px-2.5 py-1 rounded-lg solid border text-xs">剪切移动</button>
-        <button id="btn-batch-lock" class="px-2.5 py-1 rounded-lg solid border text-xs text-amber-600 dark:text-amber-400">上锁保护</button>
-        <button id="btn-batch-unlock" class="px-2.5 py-1 rounded-lg solid border text-xs text-emerald-600 dark:text-emerald-400">解除上锁</button>
-        <button id="btn-batch-del" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs hover:bg-rose-700">删除</button>
-      </div>
-    </div>
-
-    <!-- Clipboard Paste Bar -->
-    <div id="clipboard-bar" class="hidden bg-emerald-50/90 dark:bg-emerald-950/60 border-b border-emerald-200 dark:border-emerald-900 px-4 py-2 flex items-center justify-between text-xs shrink-0">
-      <span id="clipboard-info" class="font-medium text-emerald-800 dark:text-emerald-200">剪贴板中有 0 个项目</span>
-      <div class="flex gap-1.5">
-        <button id="btn-paste-here" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700">粘贴到当前目录</button>
-        <button id="btn-cancel-clip" class="px-2.5 py-1 rounded-lg solid border">取消</button>
-      </div>
-    </div>
-
-    <!-- Demo Mode Banner (Only shown in offline Canvas preview) -->
-    <div id="demo-banner" class="hidden bg-indigo-50/90 dark:bg-indigo-950/60 border-b border-indigo-200 dark:border-indigo-900 px-4 py-1.5 text-[11px] text-indigo-800 dark:text-indigo-200 flex items-center justify-between">
-      <span>当前为界面与 AES-256 加密交互预览模式（内置示例数据）；部署到 Cloudflare Pages 后自动连接您的 R2 存储桶。</span>
-      <button id="btn-hide-demo-banner" class="underline ml-2 shrink-0">知道了</button>
-    </div>
-
-    <!-- File List / Grid Container -->
-    <div id="file-container" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
-
-    <!-- Upload Progress Drawer -->
-    <div id="upload-toast" class="hidden fixed bottom-5 right-5 w-80 solid border rounded-2xl shadow-xl p-3.5 z-40 space-y-2 text-xs">
-      <div class="flex items-center justify-between font-semibold">
-        <span id="upload-title">正在上传...</span>
-        <span id="upload-pct" class="text-blue-600">0%</span>
-      </div>
-      <div class="w-full h-1.5 rounded-full subtle overflow-hidden">
-        <div id="upload-bar" class="h-full bg-blue-600 transition-all" style="width: 0%"></div>
-      </div>
-      <div id="upload-sub" class="text-[11px] muted truncate"></div>
-    </div>
-  </main>
-
-  <!-- Hidden File Input -->
-  <input id="file-picker" type="file" multiple class="hidden" />
-
-  <!-- Modal Container -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-950/55 backdrop-blur-[3px] z-50 flex items-center justify-center p-4">
-    <div id="modal-box" class="solid border rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="modal-title" class="font-bold text-sm truncate">标题</h3>
-        <button id="modal-close" class="p-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
+    <div class="subbar">
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+      <div class="subbar-actions">
+        <button class="btn btn-soft btn-sm" id="btnPaste" style="display:none;">
+          <span data-icon="clipboard"></span>粘贴到此目录
         </button>
+        <div class="dropdown">
+          <button class="btn btn-primary btn-sm" id="btnNewMenu">
+            <span data-icon="plus"></span>新建文档 / 目录
+          </button>
+          <div class="dropdown-menu" id="newMenu">
+            <button class="dropdown-item" data-new="docx"><span data-icon="fileText" style="color:#2563eb;"></span>新建 Word 文档 (.docx)</button>
+            <button class="dropdown-item" data-new="xlsx"><span data-icon="table" style="color:#059669;"></span>新建 Excel 表格 (.xlsx)</button>
+            <button class="dropdown-item" data-new="pptx"><span data-icon="presentation" style="color:#ea580c;"></span>新建 PPT 演示 (.pptx)</button>
+            <button class="dropdown-item" data-new="txt"><span data-icon="code" style="color:#475569;"></span>新建文本 / Markdown</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" data-new="folder"><span data-icon="folderPlus" style="color:#d97706;"></span>新建文件夹</button>
+          </div>
+        </div>
+        <button class="btn btn-soft btn-icon" id="btnViewToggle" title="切换网格/列表视图"></button>
       </div>
-      <div id="modal-body" class="p-4 overflow-y-auto text-xs space-y-3 flex-1"></div>
-      <div id="modal-footer" class="px-4 py-3 border-t border-slate-200/70 dark:border-slate-800 flex justify-end gap-2"></div>
+    </div>
+
+    <div class="demo-banner" id="demoBanner">
+      <span>当前为本地演示模式（部署到 Cloudflare Pages 后自动连接 R2）。已内置真实 <strong>Word / Excel / PPT</strong> 演示文件，点击即可预览与在线编辑；管理员密码 <code>ikimi520</code>，加密示例口令 <code>123456</code>。</span>
+    </div>
+
+    <div class="batch-bar" id="batchBar">
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;">
+        <span>已选择 <strong id="batchCount">0</strong> 项</span>
+        <button class="btn btn-soft btn-sm" id="btnClearSel">取消选择</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-soft btn-sm" id="btnBatchCopy">复制</button>
+        <button class="btn btn-soft btn-sm" id="btnBatchCut">剪切</button>
+        <button class="btn btn-soft btn-sm" id="btnBatchLock">上锁/解锁</button>
+        <button class="btn btn-danger btn-sm" id="btnBatchDel">删除</button>
+      </div>
+    </div>
+
+    <div class="content-scroll" id="contentArea"></div>
+  </main>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="fileInputNormal" multiple style="display:none;" />
+<input type="file" id="fileInputEnc" multiple style="display:none;" />
+
+<!-- Drag & Drop Overlay -->
+<div class="drop-overlay" id="dropOverlay">
+  <div class="drop-box">
+    <div style="color:var(--primary);margin-bottom:10px;" data-icon="uploadLarge"></div>
+    <div style="font-size:18px;font-weight:700;">松开鼠标即可上传到当前目录</div>
+    <div style="font-size:13px;color:var(--text-2);margin-top:6px;">支持 Word、Excel、PPT、PDF、音视频与任意文件</div>
+  </div>
+</div>
+
+<!-- Generic Input Modal -->
+<div class="modal-mask" id="inputModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="inputModalTitle">操作</div>
+      <button class="mini-btn" id="inputModalClose"><span data-icon="x"></span></button>
+    </div>
+    <div class="modal-body" id="inputModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-soft btn-sm" id="inputModalCancel">取消</button>
+      <button class="btn btn-primary btn-sm" id="inputModalOk">确定</button>
     </div>
   </div>
+</div>
 
-  <!-- Toast Container -->
-  <div id="toast-wrap" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+<!-- Preview & Online Office Studio Modal -->
+<div class="studio-mask" id="studioModal">
+  <div class="studio-box">
+    <div class="studio-header">
+      <div class="studio-title-wrap">
+        <span id="studioIcon"></span>
+        <span class="studio-title" id="studioTitle">文件预览</span>
+        <span class="badge badge-office" id="studioBadge" style="display:none;"></span>
+      </div>
+      <div class="studio-toolbar" id="studioToolbar"></div>
+    </div>
+    <div class="studio-body" id="studioBody"></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-wrap" id="toastWrap"></div>
 
 <script>
 (() => {
   'use strict';
 
-  // ==================== AES-256-GCM + PBKDF2 End-to-End Encryption Engine ====================
-  const E2EE_MAGIC = new Uint8Array([0x49, 0x4B, 0x45, 0x4E, 0x43, 0x31]); // "IKENC1"
+  // ==================== Inline SVG Icon Library (Zero Foreign CDN) ====================
+  const SVG_PATHS = {
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    folderPlus: '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    fileText: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    table: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>',
+    presentation: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/>',
+    audio: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    refresh: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    sync: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+    chevronLeft: '<polyline points="15 18 9 12 15 6"/>',
+    play: '<polygon points="5 3 19 12 5 21 5 3"/>'
+  };
 
-  async function deriveAesKey(passphrase, saltBytes) {
+  function svgIcon(name, size = 16) {
+    const p = SVG_PATHS[name] || SVG_PATHS.file;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">${p}</svg>`;
+  }
+
+  function hydrateStaticIcons() {
+    document.getElementById('brandIcon').innerHTML = svgIcon('cloud', 22);
+    document.getElementById('btnMobileMenu').innerHTML = svgIcon('menu', 18);
+    document.getElementById('btnSync').innerHTML = svgIcon('sync', 17);
+    document.getElementById('btnRefresh').innerHTML = svgIcon('refresh', 17);
+    document.querySelectorAll('[data-icon]').forEach(el => {
+      const k = el.getAttribute('data-icon');
+      if (k === 'uploadLarge') el.innerHTML = svgIcon('upload', 42);
+      else el.innerHTML = svgIcon(k, 15);
+    });
+  }
+
+  // ==================== State ====================
+  const state = {
+    isLocalPreview: (
+      location.protocol === 'file:' ||
+      location.protocol === 'blob:' ||
+      location.hostname === 'localhost' ||
+      location.hostname === '127.0.0.1' ||
+      location.hostname.includes('googleusercontent')
+    ),
+    token: localStorage.getItem('ikimi_token_v2') || '',
+    isAuthed: false,
+    dark: localStorage.getItem('ikimi_theme') === 'dark',
+    viewMode: localStorage.getItem('ikimi_view') || 'grid',
+    currentParentId: 'root',
+    pathStack: [{ id: 'root', name: '全部文件' }],
+    category: 'all',
+    search: '',
+    items: [],
+    allItems: [],
+    selectedIds: new Set(),
+    clipboard: null, // { mode: 'copy'|'cut', ids: [] }
+    // Demo in-memory storage
+    demoItems: [],
+    demoBlobs: new Map()
+  };
+
+  // ==================== Utilities ====================
+  function toast(msg, type = '') {
+    const wrap = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+  }
+
+  function fmtSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return '-';
+    const d = new Date(ts);
+    const pad = x => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function extOf(name) {
+    const parts = String(name || '').toLowerCase().split('.');
+    return parts.length > 1 ? parts.pop() : '';
+  }
+
+  function escHtml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function escXml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function classifyFile(item) {
+    if (item.isFolder) return { kind: 'folder', icon: 'folder', cls: 'ic-folder', label: '文件夹' };
+    const ext = extOf(item.name);
+    if (['docx', 'doc'].includes(ext)) return { kind: 'word', icon: 'fileText', cls: 'ic-word', label: 'Word' };
+    if (['xlsx', 'xls', 'csv'].includes(ext)) return { kind: 'excel', icon: 'table', cls: 'ic-excel', label: 'Excel' };
+    if (['pptx', 'ppt'].includes(ext)) return { kind: 'ppt', icon: 'presentation', cls: 'ic-ppt', label: 'PPT' };
+    if (ext === 'pdf') return { kind: 'pdf', icon: 'fileText', cls: 'ic-pdf', label: 'PDF' };
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return { kind: 'image', icon: 'image', cls: 'ic-img', label: '图片' };
+    if (['mp4', 'webm', 'mov', 'mkv'].includes(ext)) return { kind: 'video', icon: 'video', cls: 'ic-video', label: '视频' };
+    if (['mp3', 'wav', 'flac', 'ogg', 'aac'].includes(ext)) return { kind: 'audio', icon: 'audio', cls: 'ic-audio', label: '音频' };
+    if (['txt', 'md', 'json', 'js', 'ts', 'html', 'css', 'py', 'yml', 'yaml', 'xml', 'log'].includes(ext)) {
+      return { kind: 'text', icon: 'code', cls: 'ic-text', label: '文本' };
+    }
+    return { kind: 'other', icon: 'file', cls: 'ic-other', label: '文件' };
+  }
+
+  async function waitForLib(globalName, timeoutMs = 8000) {
+    const start = Date.now();
+    while (!window[globalName]) {
+      if (Date.now() - start > timeoutMs) return null;
+      await new Promise(r => setTimeout(r, 80));
+    }
+    return window[globalName];
+  }
+
+  // ==================== E2EE Crypto (Web Crypto API: PBKDF2 + AES-256-GCM) ====================
+  const E2EE_MAGIC = new Uint8Array([0x49, 0x4b, 0x45, 0x32]); // "IKE2"
+
+  async function deriveAesKey(passphrase, salt) {
     const baseKey = await crypto.subtle.importKey(
       'raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']
     );
     return crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
       baseKey,
       { name: 'AES-GCM', length: 256 },
       false,
@@ -277,851 +950,1717 @@
     );
   }
 
-  async function encryptBuffer(plainArrayBuffer, passphrase) {
+  async function encryptBuffer(plainBuf, passphrase) {
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await deriveAesKey(passphrase, salt);
-    const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainArrayBuffer);
-    const cipherBytes = new Uint8Array(cipherBuf);
-    const out = new Uint8Array(E2EE_MAGIC.length + salt.length + iv.length + cipherBytes.length);
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainBuf));
+    const out = new Uint8Array(4 + 16 + 12 + cipher.length);
     out.set(E2EE_MAGIC, 0);
-    out.set(salt, E2EE_MAGIC.length);
-    out.set(iv, E2EE_MAGIC.length + salt.length);
-    out.set(cipherBytes, E2EE_MAGIC.length + salt.length + iv.length);
+    out.set(salt, 4);
+    out.set(iv, 20);
+    out.set(cipher, 32);
     return out;
   }
 
-  async function decryptBuffer(encArrayBuffer, passphrase) {
-    const bytes = new Uint8Array(encArrayBuffer);
-    if (bytes.length < 35) throw new Error('密文数据损坏');
-    for (let i = 0; i < E2EE_MAGIC.length; i++) {
-      if (bytes[i] !== E2EE_MAGIC[i]) throw new Error('非 IKIMI 加密格式文件');
+  async function decryptBuffer(encBuf, passphrase) {
+    const bytes = new Uint8Array(encBuf);
+    if (bytes.length < 33 || bytes[0] !== 0x49 || bytes[1] !== 0x4b || bytes[2] !== 0x45 || bytes[3] !== 0x32) {
+      throw new Error('非有效 IKIMI 加密文件格式');
     }
-    const salt = bytes.slice(6, 22);
-    const iv = bytes.slice(22, 34);
-    const cipher = bytes.slice(34);
+    const salt = bytes.slice(4, 20);
+    const iv = bytes.slice(20, 32);
+    const cipher = bytes.slice(32);
     const key = await deriveAesKey(passphrase, salt);
-    return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+    return await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
   }
 
-  // ==================== App State & Preview Fallback ====================
-  let isLocalPreview = (
-    typeof window === 'undefined' ||
-    !window.location ||
-    !/^https?:/.test(window.location.protocol) ||
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname.includes('googleusercontent')
-  );
+  // ==================== OOXML Generators & Parsers (Word .docx / PPT .pptx via JSZip) ====================
+  async function buildDocxBlob(blocks, originalZip = null) {
+    const JSZip = await waitForLib('JSZip');
+    if (!JSZip) throw new Error('JSZip 引擎尚未加载完成，请稍后重试');
 
-  const DEMO_ITEMS = [
-    { id: 'f_docs', name: '重要资料与合同', parentId: 'root', isFolder: true, size: 0, createdAt: Date.now() - 86400000 * 5, isProtected: true },
-    { id: 'f_media', name: '相册与设计素材', parentId: 'root', isFolder: true, size: 0, createdAt: Date.now() - 86400000 * 3, isProtected: false },
-    { id: 'd_enc1', name: '私人密钥与备忘.txt', parentId: 'root', isFolder: false, size: 2480, type: 'text/plain; charset=utf-8', uploadedAt: Date.now() - 3600000 * 4, isProtected: true, isEncrypted: true, encAlgo: 'AES-256-GCM-PBKDF2' },
-    { id: 'd_note1', name: 'IKIMI_Drive_升级说明.md', parentId: 'root', isFolder: false, size: 1620, type: 'text/plain; charset=utf-8', uploadedAt: Date.now() - 3600000 * 2, isProtected: false, isEncrypted: false },
-    { id: 'd_pdf1', name: '年度产品架构方案.pdf', parentId: 'root', isFolder: false, size: 4820400, type: 'application/pdf', uploadedAt: Date.now() - 86400000, isProtected: false, isEncrypted: false },
-    { id: 'd_img1', name: '极简桌面壁纸_4K.png', parentId: 'f_media', isFolder: false, size: 3250000, type: 'image/png', uploadedAt: Date.now() - 7200000, isProtected: false, isEncrypted: false }
-  ];
-  const demoBlobs = new Map([
-    ['d_note1', new TextEncoder().encode('# IKIMI Drive Pro 升级亮点\n\n1. 全新双栏毛玻璃 UI（支持网格/列表切换与深浅色主题）\n2. 后端升级 HMAC-SHA256 有时效签名令牌 + 递归祖先目录权限校验\n3. 浏览器原生 AES-256-GCM + PBKDF2 端到端加密上传与本地解密预览\n4. 100% 兼容原有 R2 桶 (env.BUCKET) 与 .ikimi_db.json')]
-  ]);
-
-  let app = {
-    token: '',
-    darkMode: false,
-    viewMode: 'grid', // grid | list
-    category: 'all',  // all | encrypted | image | media | doc
-    currentFolderId: 'root',
-    folderPath: [{ id: 'root', name: '我的云盘' }],
-    items: [],
-    allItemsCache: [],
-    selected: new Set(),
-    clipboard: { action: null, ids: [] },
-    uploadEncryptMode: false,
-    uploadPassphrase: '',
-    demoItems: JSON.parse(JSON.stringify(DEMO_ITEMS))
-  };
-
-  try {
-    app.token = localStorage.getItem('ikimi_token_v2') || '';
-    app.darkMode = localStorage.getItem('ikimi_dark') === '1';
-    app.viewMode = localStorage.getItem('ikimi_view') || 'grid';
-  } catch (_) {}
-
-  // ==================== Helpers ====================
-  function showToast(msg, type = 'info') {
-    const wrap = document.getElementById('toast-wrap');
-    const el = document.createElement('div');
-    const cls = {
-      info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900',
-      success: 'bg-emerald-600 text-white',
-      warn: 'bg-amber-600 text-white',
-      error: 'bg-rose-600 text-white'
-    };
-    el.className = `pointer-events-auto px-4 py-2 rounded-xl shadow-lg text-xs font-medium transition ${cls[type] || cls.info}`;
-    el.textContent = msg;
-    wrap.appendChild(el);
-    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
-  }
-
-  function openModal(title, bodyHtml, footerHtml = '') {
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-body').innerHTML = bodyHtml;
-    document.getElementById('modal-footer').innerHTML = footerHtml;
-    document.getElementById('modal-backdrop').classList.remove('hidden');
-    if (window.lucide) lucide.createIcons();
-  }
-  function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
-
-  function formatBytes(bytes) {
-    if (!bytes || bytes <= 0) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-    return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
-  }
-
-  function formatTime(ts) {
-    if (!ts) return '-';
-    const d = new Date(ts);
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
-  function getExt(name) {
-    const parts = (name || '').split('.');
-    return parts.length > 1 ? parts.pop().toLowerCase() : '';
-  }
-
-  function getFileCategory(item) {
-    if (item.isFolder) return 'folder';
-    const ext = getExt(item.name);
-    if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) return 'image';
-    if (['mp4','webm','ogg','mov','mp3','wav','flac','aac'].includes(ext)) return 'media';
-    if (['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','md','json','js','ts','py','html','css'].includes(ext)) return 'doc';
-    return 'other';
-  }
-
-  function getFileIconMeta(item) {
-    if (item.isFolder) return { icon: 'folder', color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/50' };
-    if (item.isEncrypted) return { icon: 'shield-check', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/50' };
-    const cat = getFileCategory(item);
-    if (cat === 'image') return { icon: 'image', color: 'text-pink-500', bg: 'bg-pink-50 dark:bg-pink-950/50' };
-    if (cat === 'media') return { icon: 'play-circle', color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-950/50' };
-    if (cat === 'doc') return { icon: 'file-text', color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/50' };
-    return { icon: 'file', color: 'text-slate-500', bg: 'bg-slate-100 dark:bg-slate-800' };
-  }
-
-  function authHeaders() {
-    return app.token ? { 'X-Auth-Token': app.token } : {};
-  }
-
-  async function apiFetch(path, options = {}) {
-    const headers = { ...authHeaders(), ...(options.headers || {}) };
-    const resp = await fetch(path, { ...options, headers });
-    if (resp.status === 403) throw new Error('FORBIDDEN');
-    if (!resp.ok) {
-      const errData = await resp.json().catch(() => ({}));
-      throw new Error(errData.error || `HTTP ${resp.status}`);
-    }
-    return resp;
-  }
-
-  // ==================== Data Loading ====================
-  async function loadStats() {
-    if (isLocalPreview) {
-      const files = app.demoItems.filter(i => !i.isFolder);
-      document.getElementById('stat-size').textContent = formatBytes(files.reduce((a,b) => a + (b.size||0), 0));
-      document.getElementById('stat-files').textContent = files.length;
-      document.getElementById('stat-folders').textContent = app.demoItems.filter(i => i.isFolder).length;
-      document.getElementById('stat-enc').textContent = app.demoItems.filter(i => i.isEncrypted).length;
-      return;
-    }
-    try {
-      const res = await apiFetch('/api/stats');
-      const d = await res.json();
-      document.getElementById('stat-size').textContent = formatBytes(d.totalSize);
-      document.getElementById('stat-files').textContent = d.fileCount;
-      document.getElementById('stat-folders').textContent = d.folderCount;
-      document.getElementById('stat-enc').textContent = d.encryptedCount;
-    } catch (_) {}
-  }
-
-  async function loadFiles() {
-    app.selected.clear();
-    updateBatchBar();
-    if (isLocalPreview) {
-      document.getElementById('demo-banner').classList.remove('hidden');
-      if (app.category === 'all') {
-        app.items = app.demoItems.filter(i => i.parentId === app.currentFolderId);
-      } else {
-        app.items = app.demoItems.filter(i => {
-          if (app.category === 'encrypted') return i.isEncrypted || i.isProtected;
-          return !i.isFolder && getFileCategory(i) === app.category;
-        });
+    const pXml = blocks.map(b => {
+      const txt = escXml(b.text || '');
+      if (b.type === 'h1') {
+        return `<w:p><w:pPr><w:spacing w:before="240" w:after="140"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="0F172A"/></w:rPr><w:t xml:space="preserve">${txt}</w:t></w:r></w:p>`;
       }
-      renderFiles();
-      loadStats();
-      return;
-    }
-
-    try {
-      if (app.category === 'all') {
-        const res = await apiFetch(`/api/files?parentId=${encodeURIComponent(app.currentFolderId)}`);
-        app.items = await res.json();
-      } else {
-        const res = await apiFetch('/api/all-items');
-        const all = await res.json();
-        app.allItemsCache = all;
-        app.items = all.filter(i => {
-          if (app.category === 'encrypted') return i.isEncrypted || i.isProtected;
-          return !i.isFolder && getFileCategory(i) === app.category;
-        });
+      if (b.type === 'h2') {
+        return `<w:p><w:pPr><w:spacing w:before="200" w:after="100"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="1E3A8A"/></w:rPr><w:t xml:space="preserve">${txt}</w:t></w:r></w:p>`;
       }
-      renderFiles();
-      loadStats();
-    } catch (err) {
-      if (err.message === 'FORBIDDEN') {
-        showToast('该目录已上锁保护，请先解锁管理员身份', 'warn');
-        openAuthModal();
-      } else if (err.message.includes('404') || err.message.includes('Failed to fetch')) {
-        isLocalPreview = true;
-        loadFiles();
-      } else {
-        showToast('加载文件失败：' + err.message, 'error');
+      if (b.type === 'li') {
+        return `<w:p><w:pPr><w:ind w:left="420"/><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">• ${txt}</w:t></w:r></w:p>`;
       }
-    }
-  }
+      const rPr = [b.bold ? '<w:b/>' : '', b.italic ? '<w:i/>' : '', b.underline ? '<w:u w:val="single"/>' : '', '<w:sz w:val="22"/>'].join('');
+      return `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${txt}</w:t></w:r></w:p>`;
+    }).join('');
 
-  // ==================== Rendering ====================
-  function renderThemeAndAuth() {
-    document.documentElement.classList.toggle('dark', app.darkMode);
-    const dot = document.getElementById('auth-dot');
-    const lbl = document.getElementById('auth-label');
-    if (app.token) {
-      dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      lbl.textContent = '管理员已解锁';
-    } else {
-      dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-      lbl.textContent = '访客模式 · 点击解锁';
-    }
-    const isGrid = app.viewMode === 'grid';
-    document.getElementById('btn-view-grid').className = `p-1.5 rounded-lg ${isGrid ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300' : 'muted'}`;
-    document.getElementById('btn-view-list').className = `p-1.5 rounded-lg ${!isGrid ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300' : 'muted'}`;
-  }
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${pXml || '<w:p><w:r><w:t></w:t></w:r></w:p>'}
+    <w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>
+  </w:body>
+</w:document>`;
 
-  function renderBreadcrumbs() {
-    const el = document.getElementById('breadcrumbs');
-    if (app.category !== 'all') {
-      const map = { encrypted: '加密保险箱', image: '图片相册', media: '视频与音频', doc: '文档与笔记' };
-      el.innerHTML = `<span class="px-2 py-1 rounded-lg subtle font-semibold">${map[app.category] || '筛选视图'}</span>`;
-      return;
+    const zip = originalZip ? originalZip : new JSZip();
+    if (!originalZip) {
+      zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`);
+      zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+      zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`);
     }
-    el.innerHTML = app.folderPath.map((f, idx) => `
-      <button data-bc-idx="${idx}" class="px-1.5 py-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800 ${idx === app.folderPath.length - 1 ? 'font-bold text-slate-900 dark:text-white' : 'muted'}">
-        ${f.name}
-      </button>
-      ${idx < app.folderPath.length - 1 ? '<span class="muted">/</span>' : ''}
-    `).join('');
-    el.querySelectorAll('[data-bc-idx]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.bcIdx, 10);
-        app.folderPath = app.folderPath.slice(0, idx + 1);
-        app.currentFolderId = app.folderPath[idx].id;
-        loadFiles();
-      });
+    zip.file('word/document.xml', docXml);
+    return await zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     });
   }
 
-  function getFilteredSortedItems() {
-    const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-    const sort = document.getElementById('sort-select').value;
-    let list = app.items.filter(i => !q || (i.name || '').toLowerCase().includes(q));
+  async function parseDocxToHtml(arrayBuffer) {
+    const JSZip = await waitForLib('JSZip');
+    if (!JSZip) return '<p>文档引擎加载中...</p>';
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const xmlFile = zip.file('word/document.xml');
+    if (!xmlFile) return '<p></p>';
+    const xmlStr = await xmlFile.async('string');
+    const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    const paras = Array.from(doc.getElementsByTagNameNS('*', 'p'));
+    const htmlParts = [];
+    for (const p of paras) {
+      const texts = Array.from(p.getElementsByTagNameNS('*', 't')).map(t => t.textContent).join('');
+      if (!texts.trim()) continue;
+      const szEl = p.getElementsByTagNameNS('*', 'sz')[0];
+      const sz = szEl ? Number(szEl.getAttribute('w:val') || szEl.getAttribute('val') || 22) : 22;
+      const isBold = p.getElementsByTagNameNS('*', 'b').length > 0;
+      const pStyle = p.getElementsByTagNameNS('*', 'pStyle')[0];
+      const styleVal = pStyle ? (pStyle.getAttribute('w:val') || pStyle.getAttribute('val') || '').toLowerCase() : '';
+
+      if (styleVal.includes('heading1') || styleVal.includes('title') || sz >= 34) {
+        htmlParts.push(`<h1>${escHtml(texts)}</h1>`);
+      } else if (styleVal.includes('heading2') || (isBold && sz >= 26)) {
+        htmlParts.push(`<h2>${escHtml(texts)}</h2>`);
+      } else if (texts.trim().startsWith('• ') || texts.trim().startsWith('- ')) {
+        htmlParts.push(`<ul><li>${escHtml(texts.trim().replace(/^[•\-]\s*/, ''))}</li></ul>`);
+      } else {
+        htmlParts.push(`<p>${isBold ? '<strong>' + escHtml(texts) + '</strong>' : escHtml(texts)}</p>`);
+      }
+    }
+    return htmlParts.join('') || '<p>在此输入文档内容...</p>';
+  }
+
+  function extractBlocksFromEditor(rootEl) {
+    const blocks = [];
+    const walk = (node) => {
+      if (node.nodeType === 3) {
+        const t = node.textContent.trim();
+        if (t) blocks.push({ type: 'p', text: t });
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toLowerCase();
+      if (tag === 'h1') {
+        blocks.push({ type: 'h1', text: node.innerText.trim() });
+      } else if (tag === 'h2' || tag === 'h3') {
+        blocks.push({ type: 'h2', text: node.innerText.trim() });
+      } else if (tag === 'ul' || tag === 'ol') {
+        Array.from(node.querySelectorAll('li')).forEach(li => {
+          const t = li.innerText.trim();
+          if (t) blocks.push({ type: 'li', text: t });
+        });
+      } else if (tag === 'p' || tag === 'div') {
+        const t = node.innerText.trim();
+        if (t) {
+          blocks.push({
+            type: 'p',
+            text: t,
+            bold: Boolean(node.querySelector('b,strong')),
+            italic: Boolean(node.querySelector('i,em')),
+            underline: Boolean(node.querySelector('u'))
+          });
+        }
+      } else {
+        Array.from(node.childNodes).forEach(walk);
+      }
+    };
+    Array.from(rootEl.childNodes).forEach(walk);
+    if (blocks.length === 0) {
+      const plain = rootEl.innerText.trim();
+      if (plain) plain.split('\n').forEach(line => blocks.push({ type: 'p', text: line }));
+    }
+    return blocks;
+  }
+
+  // Standard 16:9 PPTX Builder & Parser via JSZip (Compatible with PowerPoint / WPS / Keynote)
+  async function buildPptxBlob(slides) {
+    const JSZip = await waitForLib('JSZip');
+    if (!JSZip) throw new Error('JSZip 引擎尚未加载完成');
+    const zip = new JSZip();
+
+    const safeSlides = slides.length ? slides : [{ title: '未命名演示文稿', bullets: ['点击在线编辑添加内容'], theme: 'blue' }];
+    const themeColors = {
+      blue:    { bg: '1E3A8A', text: 'FFFFFF', sub: 'DBEAFE' },
+      light:   { bg: 'F8FAFC', text: '0F172A', sub: '334155' },
+      emerald: { bg: '065F46', text: 'FFFFFF', sub: 'D1FAE5' },
+      violet:  { bg: '4C1D95', text: 'FFFFFF', sub: 'EDE9FE' }
+    };
+
+    const slideOverrides = safeSlides.map((_, idx) =>
+      `<Override PartName="/ppt/slides/slide${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+    ).join('\n  ');
+
+    zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
+  <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
+  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  ${slideOverrides}
+</Types>`);
+
+    zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
+</Relationships>`);
+
+    const sldIdList = safeSlides.map((_, idx) =>
+      `<p:sldId id="${256 + idx}" r:id="rId${idx + 2}"/>`
+    ).join('');
+
+    zip.file('ppt/presentation.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>
+  <p:sldIdLst>${sldIdList}</p:sldIdLst>
+  <p:sldSz cx="12192000" cy="6858000"/>
+  <p:notesSz cx="6858000" cy="9144000"/>
+</p:presentation>`);
+
+    const presRels = [
+      `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>`,
+      ...safeSlides.map((_, idx) =>
+        `<Relationship Id="rId${idx + 2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${idx + 1}.xml"/>`
+      )
+    ].join('\n  ');
+
+    zip.file('ppt/_rels/presentation.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${presRels}
+</Relationships>`);
+
+    zip.file('ppt/slideMasters/slideMaster1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>
+  <p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>
+</p:sldMaster>`);
+
+    zip.file('ppt/slideMasters/_rels/slideMaster1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`);
+
+    zip.file('ppt/slideLayouts/slideLayout1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank">
+  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>
+</p:sldLayout>`);
+
+    zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
+</Relationships>`);
+
+    safeSlides.forEach((s, idx) => {
+      const pal = themeColors[s.theme] || themeColors.blue;
+      const bulletParas = (s.bullets || []).filter(Boolean).map(line =>
+        `<a:p><a:r><a:rPr lang="zh-CN" sz="2000"><a:solidFill><a:srgbClr val="${pal.sub}"/></a:solidFill></a:rPr><a:t>• ${escXml(line)}</a:t></a:r></a:p>`
+      ).join('');
+
+      const slideXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld name="theme:${escXml(s.theme || 'blue')}">
+    <p:bg><p:bgPr><a:solidFill><a:srgbClr val="${pal.bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr/>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="800000" y="900000"/><a:ext cx="10500000" cy="1200000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="zh-CN" sz="3600" b="1"><a:solidFill><a:srgbClr val="${pal.text}"/></a:solidFill></a:rPr><a:t>${escXml(s.title || '')}</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Body"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="800000" y="2300000"/><a:ext cx="10500000" cy="3600000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/>${bulletParas || '<a:p><a:endParaRPr lang="zh-CN"/></a:p>'}</p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`;
+
+      zip.file(`ppt/slides/slide${idx + 1}.xml`, slideXml);
+      zip.file(`ppt/slides/_rels/slide${idx + 1}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`);
+    });
+
+    return await zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    });
+  }
+
+  async function parsePptxSlides(arrayBuffer) {
+    const JSZip = await waitForLib('JSZip');
+    if (!JSZip) throw new Error('JSZip 引擎尚未加载完成');
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const slideFiles = Object.keys(zip.files)
+      .filter(f => /^ppt\/slides\/slide\d+\.xml$/i.test(f))
+      .sort((a, b) => Number(a.match(/slide(\d+)/i)[1]) - Number(b.match(/slide(\d+)/i)[1]));
+
+    if (!slideFiles.length) {
+      return [{ title: '空白演示文稿', bullets: ['未检测到幻灯片正文，可切换编辑模式添加内容'], theme: 'blue' }];
+    }
+
+    const slides = [];
+    for (const sf of slideFiles) {
+      const xmlStr = await zip.file(sf).async('string');
+      const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+      const cSld = doc.getElementsByTagNameNS('*', 'cSld')[0];
+      const nameAttr = cSld ? (cSld.getAttribute('name') || '') : '';
+      const theme = nameAttr.startsWith('theme:') ? nameAttr.slice(6) : 'blue';
+
+      const paras = Array.from(doc.getElementsByTagNameNS('*', 'p'));
+      const lines = paras
+        .map(p => Array.from(p.getElementsByTagNameNS('*', 't')).map(t => t.textContent).join('').trim())
+        .filter(Boolean);
+
+      const title = lines[0] || `第 ${slides.length + 1} 页`;
+      const bullets = lines.slice(1).map(l => l.replace(/^[•▸\-]\s*/, ''));
+      slides.push({ title, bullets, theme });
+    }
+    return slides;
+  }
+
+  // ==================== Demo Data Seeding (for Canvas Preview) ====================
+  async function initDemoData() {
+    if (state.demoItems.length > 0) return;
+    const now = Date.now();
+
+    const docBlob = await buildDocxBlob([
+      { type: 'h1', text: 'IKIMI Drive Pro 2026 年度升级规划' },
+      { type: 'p', text: '本文档存储在 Cloudflare R2 云盘中，支持国内镜像零延迟在线排版预览与实时富文本编辑保存。' },
+      { type: 'h2', text: '一、核心安全升级' },
+      { type: 'li', text: '升级为 HMAC-SHA256 有时效会话令牌，支持环境变量自定义管理员密码。' },
+      { type: 'li', text: '全链路递归目录锁校验，彻底杜绝子目录越权访问。' },
+      { type: 'li', text: '新增浏览器端 PBKDF2 + AES-256-GCM 端到端加密上传，服务端零知识存储。' },
+      { type: 'h2', text: '二、在线 Office 办公能力' },
+      { type: 'li', text: '支持 Word (.docx)、Excel (.xlsx/.csv)、PPT (.pptx) 直接预览、在线编辑与新建。' }
+    ]).catch(() => new Blob(['demo docx']));
+
+    let xlsBlob = new Blob(['项目,Q1,Q2,Q3,Q4\n云盘存储,1200,1500,1800,2100']);
+    const XLSX = await waitForLib('XLSX', 4000);
+    if (XLSX) {
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.aoa_to_sheet([
+        ['支出项目', 'Q1 预算 (元)', 'Q2 预算 (元)', 'Q3 预算 (元)', 'Q4 预算 (元)', '负责人'],
+        ['Cloudflare R2 存储', 0, 15, 28, 42, '运维组'],
+        ['域名与 SSL 证书', 68, 0, 0, 0, '基础架构'],
+        ['在线办公协作套件', 0, 0, 0, 0, '自研开源'],
+        ['安全审计与备份', 120, 120, 150, 150, '安全组']
+      ]);
+      const ws2 = XLSX.utils.aoa_to_sheet([
+        ['日期', '活跃用户', '新增文件数', '加密文件占比'],
+        ['2026-10', 12, 148, '34%'],
+        ['2026-11', 18, 265, '41%'],
+        ['2026-12', 25, 412, '52%']
+      ]);
+      XLSX.utils.book_append_sheet(wb, ws1, '年度预算');
+      XLSX.utils.book_append_sheet(wb, ws2, '使用统计');
+      const arr = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      xlsBlob = new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+
+    const pptBlob = await buildPptxBlob([
+      {
+        title: 'IKIMI Drive Pro 私有云盘升级发布',
+        bullets: ['全栈 Cloudflare Pages + R2 零服务器运维', '国内 npmmirror 镜像加速，无任何国外 CDN 阻塞', '集成 Word / Excel / PPT 在线预览与实时编辑'],
+        theme: 'blue'
+      },
+      {
+        title: '零知识端到端加密 (E2EE)',
+        bullets: ['文件在浏览器本地使用 AES-256-GCM 加密后上传', '口令经 PBKDF2-SHA256 120,000 次迭代派生密钥', '云端仅保存密文，支持加密 Office 文件在线解密编辑后重加密保存'],
+        theme: 'emerald'
+      },
+      {
+        title: '多端响应式玻璃拟态界面',
+        bullets: ['双栏结构：左侧分类与 R2 仪表盘，右侧网格/列表自由切换', '支持一键深色模式、拖拽批量上传与剪贴板移动复制', '点击上方「切换在线编辑」可实时修改本页 PPT 并保存'],
+        theme: 'violet'
+      }
+    ]).catch(() => new Blob(['demo pptx']));
+
+    const mdText = `# 部署与安全说明\n\n1. 在 GitHub 仓库中替换 \`public/index.html\` 与 \`functions/api/[[path]].js\` 两个文件即可自动触发 Cloudflare Pages 部署。\n2. 强烈建议在 Cloudflare Pages 环境变量中设置 \`ADMIN_PASSWORD\` 与 \`TOKEN_SECRET\`。\n3. 所有 Office 依赖（JSZip 3.10.1、docx-preview 0.4.0、SheetJS 0.18.5）均来自国内 \`registry.npmmirror.com\`。`;
+    const mdBlob = new Blob([mdText], { type: 'text/plain; charset=utf-8' });
+
+    const secretPlain = new TextEncoder().encode('这是使用 AES-256-GCM 端到端加密保护的机密笔记！\n演示口令：123456\n你可以在线编辑它，保存时会自动用原口令重新加密写回 R2。');
+    const secretEnc = await encryptBuffer(secretPlain, '123456');
+    const secretBlob = new Blob([secretEnc], { type: 'application/octet-stream' });
+
+    state.demoItems = [
+      { id: 'demo-folder-1', name: '私人加密保险箱', parentId: 'root', isFolder: true, size: 0, createdAt: now - 86400000 * 3, isProtected: true },
+      { id: 'demo-docx-1', name: '2026年度项目规划方案.docx', parentId: 'root', isFolder: false, size: docBlob.size, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', uploadedAt: now - 3600000 * 5, isProtected: false },
+      { id: 'demo-xlsx-1', name: 'Q4财务预算与营收明细.xlsx', parentId: 'root', isFolder: false, size: xlsBlob.size, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', uploadedAt: now - 3600000 * 3, isProtected: false },
+      { id: 'demo-pptx-1', name: 'IKIMI_Drive_产品发布路演.pptx', parentId: 'root', isFolder: false, size: pptBlob.size, type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', uploadedAt: now - 3600000 * 2, isProtected: false },
+      { id: 'demo-md-1', name: '部署与安全说明.md', parentId: 'root', isFolder: false, size: mdBlob.size, type: 'text/plain; charset=utf-8', uploadedAt: now - 3600000, isProtected: false },
+      { id: 'demo-e2ee-1', name: '机密财务密码本.txt', parentId: 'root', isFolder: false, size: secretBlob.size, type: 'text/plain; charset=utf-8', uploadedAt: now - 1800000, isProtected: false, isEncrypted: true, encAlgo: 'AES-256-GCM-PBKDF2' },
+      { id: 'demo-locked-note', name: '保险箱内部清单.txt', parentId: 'demo-folder-1', isFolder: false, size: 128, type: 'text/plain; charset=utf-8', uploadedAt: now - 7200000, isProtected: false }
+    ];
+
+    state.demoBlobs.set('demo-docx-1', docBlob);
+    state.demoBlobs.set('demo-xlsx-1', xlsBlob);
+    state.demoBlobs.set('demo-pptx-1', pptBlob);
+    state.demoBlobs.set('demo-md-1', mdBlob);
+    state.demoBlobs.set('demo-e2ee-1', secretBlob);
+    state.demoBlobs.set('demo-locked-note', new Blob(['管理员解锁后可见的受保护目录内部文件。'], { type: 'text/plain; charset=utf-8' }));
+  }
+
+  // ==================== API Layer (Cloudflare Pages Functions + Demo Fallback) ====================
+  function authHeaders(extra = {}) {
+    const h = { ...extra };
+    if (state.token) h['X-Auth-Token'] = state.token;
+    return h;
+  }
+
+  async function apiFetch(path, opts = {}) {
+    const res = await fetch('/api/' + path, {
+      ...opts,
+      headers: authHeaders(opts.headers || {})
+    });
+    if (res.status === 404 && !state.isLocalPreview) {
+      state.isLocalPreview = true;
+      await initDemoData();
+      document.getElementById('demoBanner').classList.add('show');
+      throw new Error('SWITCHED_TO_DEMO');
+    }
+    return res;
+  }
+
+  async function checkAuthStatus() {
+    if (state.isLocalPreview) {
+      state.isAuthed = state.token === 'DEMO_ADMIN_TOKEN';
+      updateAuthUI();
+      return;
+    }
+    try {
+      const res = await apiFetch('auth/status');
+      if (res.ok) {
+        const data = await res.json();
+        state.isAuthed = Boolean(data.authenticated);
+      }
+    } catch (_) {}
+    updateAuthUI();
+  }
+
+  function updateAuthUI() {
+    const dot = document.getElementById('authDot');
+    const lbl = document.getElementById('authLabel');
+    const btn = document.getElementById('btnAuth');
+    if (state.isAuthed) {
+      dot.classList.add('on');
+      lbl.textContent = '管理员已登录';
+      btn.textContent = '退出';
+    } else {
+      dot.classList.remove('on');
+      lbl.textContent = '访客模式';
+      btn.textContent = '管理员登录';
+    }
+  }
+
+  async function loadAllData() {
+    if (state.isLocalPreview) {
+      await initDemoData();
+      document.getElementById('demoBanner').classList.add('show');
+      const isProt = (item) => {
+        let cur = item;
+        while (cur) {
+          if (cur.isProtected) return true;
+          if (!cur.parentId || cur.parentId === 'root') break;
+          cur = state.demoItems.find(x => x.id === cur.parentId);
+        }
+        return false;
+      };
+      state.allItems = state.isAuthed ? [...state.demoItems] : state.demoItems.filter(i => !isProt(i));
+      const curFolder = state.demoItems.find(x => x.id === state.currentParentId);
+      if (state.currentParentId !== 'root' && curFolder && isProt(curFolder) && !state.isAuthed) {
+        toast('该目录已加密上锁，请先登录管理员', 'err');
+        state.currentParentId = 'root';
+        state.pathStack = [{ id: 'root', name: '全部文件' }];
+      }
+      state.items = state.demoItems.filter(i => i.parentId === state.currentParentId);
+      updateStatsAndCounts();
+      render();
+      return;
+    }
+
+    try {
+      const [allRes, listRes] = await Promise.all([
+        apiFetch('all-items'),
+        apiFetch(`files?parentId=${encodeURIComponent(state.currentParentId)}`)
+      ]);
+      if (listRes.status === 403) {
+        toast('该目录受密码保护，请先登录管理员', 'err');
+        state.currentParentId = 'root';
+        state.pathStack = [{ id: 'root', name: '全部文件' }];
+        return loadAllData();
+      }
+      state.allItems = allRes.ok ? await allRes.json() : [];
+      state.items = listRes.ok ? await listRes.json() : [];
+      updateStatsAndCounts();
+      render();
+    } catch (e) {
+      if (e.message === 'SWITCHED_TO_DEMO') return loadAllData();
+      state.isLocalPreview = true;
+      await initDemoData();
+      return loadAllData();
+    }
+  }
+
+  async function fetchFileBuffer(item) {
+    if (state.isLocalPreview) {
+      const blob = state.demoBlobs.get(item.id);
+      if (!blob) throw new Error('演示文件内容不存在');
+      return await blob.arrayBuffer();
+    }
+    const res = await apiFetch(`view?id=${encodeURIComponent(item.id)}`);
+    if (!res.ok) throw new Error(res.status === 403 ? '文件已上锁，请先登录管理员' : '读取文件失败');
+    return await res.arrayBuffer();
+  }
+
+  async function saveReplacedBlob(item, blob, isEncrypted = false) {
+    if (state.isLocalPreview) {
+      state.demoBlobs.set(item.id, blob);
+      const target = state.demoItems.find(x => x.id === item.id);
+      if (target) {
+        target.size = blob.size;
+        target.uploadedAt = Date.now();
+        target.isEncrypted = isEncrypted;
+      }
+      await loadAllData();
+      return;
+    }
+    const fd = new FormData();
+    fd.append('id', item.id);
+    fd.append('file', blob, item.name);
+    fd.append('isEncrypted', isEncrypted ? 'true' : 'false');
+    const res = await apiFetch('file/replace', { method: 'POST', body: fd });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || '保存失败');
+    }
+    await loadAllData();
+  }
+
+  async function uploadSingleBlob(blob, name, type, isEncrypted = false) {
+    if (state.isLocalPreview) {
+      const id = 'demo-' + Math.random().toString(36).slice(2, 10);
+      state.demoBlobs.set(id, blob);
+      const meta = {
+        id, name, parentId: state.currentParentId, isFolder: false,
+        size: blob.size, type, uploadedAt: Date.now(), isProtected: false,
+        isEncrypted, encAlgo: isEncrypted ? 'AES-256-GCM-PBKDF2' : undefined
+      };
+      state.demoItems.push(meta);
+      await loadAllData();
+      return meta;
+    }
+    const fd = new FormData();
+    fd.append('file', blob, name);
+    fd.append('parentId', state.currentParentId);
+    fd.append('isEncrypted', isEncrypted ? 'true' : 'false');
+    fd.append('originalName', name);
+    fd.append('originalType', type);
+    const res = await apiFetch('upload', { method: 'POST', body: fd });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || '上传失败');
+    }
+    const data = await res.json();
+    await loadAllData();
+    return data.file;
+  }
+
+  // ==================== Stats & Rendering ====================
+  function updateStatsAndCounts() {
+    let totalSize = 0, files = 0, folders = 0, enc = 0, office = 0, img = 0, media = 0;
+    for (const i of state.allItems) {
+      if (i.isFolder) { folders++; continue; }
+      files++;
+      totalSize += Number(i.size) || 0;
+      if (i.isEncrypted) enc++;
+      const c = classifyFile(i).kind;
+      if (['word', 'excel', 'ppt', 'pdf'].includes(c)) office++;
+      if (c === 'image') img++;
+      if (c === 'video' || c === 'audio') media++;
+    }
+    document.getElementById('statSize').textContent = fmtSize(totalSize);
+    document.getElementById('statCounts').textContent = `${files} 文件 · ${folders} 目录`;
+    document.getElementById('statEnc').textContent = `${enc} 加密`;
+    const pct = Math.min(100, Math.max(4, (totalSize / (10 * 1024 * 1024 * 1024)) * 100));
+    document.getElementById('statFill').style.width = pct + '%';
+
+    document.getElementById('cnt-all').textContent = state.allItems.length;
+    document.getElementById('cnt-office').textContent = office;
+    document.getElementById('cnt-image').textContent = img;
+    document.getElementById('cnt-media').textContent = media;
+    document.getElementById('cnt-encrypted').textContent = enc;
+  }
+
+  function getFilteredItems() {
+    let list = state.category === 'all' && !state.search.trim()
+      ? [...state.items]
+      : [...state.allItems];
+
+    if (state.category !== 'all') {
+      list = list.filter(i => {
+        if (i.isFolder) return false;
+        if (state.category === 'encrypted') return Boolean(i.isEncrypted);
+        const k = classifyFile(i).kind;
+        if (state.category === 'office') return ['word', 'excel', 'ppt', 'pdf'].includes(k);
+        if (state.category === 'image') return k === 'image';
+        if (state.category === 'media') return k === 'video' || k === 'audio';
+        return true;
+      });
+    }
+
+    if (state.search.trim()) {
+      const q = state.search.trim().toLowerCase();
+      list = list.filter(i => String(i.name || '').toLowerCase().includes(q));
+    }
+
     list.sort((a, b) => {
       if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1;
-      if (sort === 'time_desc') return (b.uploadedAt || b.createdAt || 0) - (a.uploadedAt || a.createdAt || 0);
-      if (sort === 'size_desc') return (b.size || 0) - (a.size || 0);
-      return (a.name || '').localeCompare(b.name || '', 'zh');
+      return (b.uploadedAt || b.createdAt || 0) - (a.uploadedAt || a.createdAt || 0);
     });
     return list;
   }
 
-  function renderFiles() {
-    renderBreadcrumbs();
-    const container = document.getElementById('file-container');
-    const list = getFilteredSortedItems();
-
-    if (!list.length) {
-      container.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center text-center py-16 muted">
-          <div class="w-14 h-14 rounded-2xl subtle border flex items-center justify-center mb-3">
-            <i data-lucide="folder-open" class="w-7 h-7 opacity-60"></i>
-          </div>
-          <div class="font-semibold text-sm text-slate-700 dark:text-slate-200">这里空空如也</div>
-          <div class="text-xs mt-1">可将文件直接拖入窗口上传，或点击左侧「加密上传」进行 AES-256 端到端加密存储</div>
-        </div>`;
-      if (window.lucide) lucide.createIcons();
+  function renderBreadcrumbs() {
+    const el = document.getElementById('breadcrumbs');
+    if (state.category !== 'all' || state.search.trim()) {
+      const names = { office: 'Office 文档', image: '图片图库', media: '音视频', encrypted: '端到端加密文件' };
+      const label = state.search.trim() ? `搜索：${state.search.trim()}` : (names[state.category] || '筛选结果');
+      el.innerHTML = `<button class="crumb" data-crumb-reset="1">全部文件</button>${svgIcon('chevronRight', 14)}<span class="crumb current">${escHtml(label)}</span>`;
+      el.querySelector('[data-crumb-reset]')?.addEventListener('click', () => {
+        state.category = 'all'; state.search = '';
+        document.getElementById('searchInput').value = '';
+        updateCategoryNav(); render();
+      });
       return;
     }
-
-    if (app.viewMode === 'grid') {
-      container.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-          ${list.map(item => {
-            const meta = getFileIconMeta(item);
-            const isSel = app.selected.has(item.id);
-            return `
-              <div data-id="${item.id}" class="file-card solid border rounded-2xl p-3.5 flex flex-col justify-between cursor-pointer relative group ${isSel ? 'selected' : ''}">
-                <div class="flex items-start justify-between gap-2 mb-3">
-                  <div class="w-10 h-10 rounded-xl ${meta.bg} ${meta.color} flex items-center justify-center shrink-0">
-                    <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    ${item.isEncrypted ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold" title="AES-256-GCM 端到端加密">E2EE</span>' : ''}
-                    ${item.isProtected ? '<span class="p-1 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300" title="已上锁保护"><i data-lucide="lock" class="w-3 h-3"></i></span>' : ''}
-                    <input type="checkbox" data-sel-id="${item.id}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
-                  </div>
-                </div>
-                <div class="min-w-0">
-                  <div class="font-semibold text-xs truncate" title="${item.name}">${item.name}</div>
-                  <div class="text-[11px] muted mt-1 flex items-center justify-between">
-                    <span>${item.isFolder ? '文件夹' : formatBytes(item.size)}</span>
-                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                      ${!item.isFolder ? `<button data-act="dl" data-id="${item.id}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700" title="下载"><i data-lucide="download" class="w-3 h-3"></i></button>` : ''}
-                      <button data-act="rename" data-id="${item.id}" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700" title="重命名"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-                      <button data-act="del" data-id="${item.id}" class="p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-500" title="删除"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
-                    </div>
-                  </div>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>`;
-    } else {
-      container.innerHTML = `
-        <div class="solid border rounded-2xl overflow-hidden">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="subtle border-b text-[11px] muted">
-              <tr>
-                <th class="w-10 py-2.5 text-center">选</th>
-                <th class="py-2.5 px-2">名称</th>
-                <th class="w-24 py-2.5 px-2">大小</th>
-                <th class="w-36 py-2.5 px-2 hidden sm:table-cell">时间</th>
-                <th class="w-32 py-2.5 px-3 text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-800">
-              ${list.map(item => {
-                const meta = getFileIconMeta(item);
-                const isSel = app.selected.has(item.id);
-                return `
-                  <tr data-id="${item.id}" class="file-row hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer ${isSel ? 'selected' : ''}">
-                    <td class="py-2.5 text-center"><input type="checkbox" data-sel-id="${item.id}" ${isSel ? 'checked' : ''} class="w-4 h-4 rounded accent-blue-600" /></td>
-                    <td class="py-2.5 px-2">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-7 h-7 rounded-lg ${meta.bg} ${meta.color} flex items-center justify-center shrink-0"><i data-lucide="${meta.icon}" class="w-4 h-4"></i></div>
-                        <span class="font-medium truncate">${item.name}</span>
-                        ${item.isEncrypted ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px]">E2EE</span>' : ''}
-                        ${item.isProtected ? '<i data-lucide="lock" class="w-3 h-3 text-amber-500 shrink-0"></i>' : ''}
-                      </div>
-                    </td>
-                    <td class="py-2.5 px-2 muted">${item.isFolder ? '文件夹' : formatBytes(item.size)}</td>
-                    <td class="py-2.5 px-2 muted hidden sm:table-cell">${formatTime(item.uploadedAt || item.createdAt)}</td>
-                    <td class="py-2.5 px-3 text-right">
-                      <div class="inline-flex items-center gap-1">
-                        ${!item.isFolder ? `<button data-act="dl" data-id="${item.id}" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700" title="下载"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>` : ''}
-                        <button data-act="rename" data-id="${item.id}" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700" title="重命名"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                        <button data-act="del" data-id="${item.id}" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-500" title="删除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                      </div>
-                    </td>
-                  </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>`;
-    }
-
-    // Bind item interactions
-    container.querySelectorAll('[data-sel-id]').forEach(cb => {
-      cb.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = cb.dataset.selId;
-        if (cb.checked) app.selected.add(id);
-        else app.selected.delete(id);
-        updateBatchBar();
-        renderFiles();
+    el.innerHTML = state.pathStack.map((p, idx) => {
+      const isLast = idx === state.pathStack.length - 1;
+      return `${idx > 0 ? svgIcon('chevronRight', 14) : ''}<button class="crumb ${isLast ? 'current' : ''}" data-crumb-idx="${idx}">${escHtml(p.name)}</button>`;
+    }).join('');
+    el.querySelectorAll('[data-crumb-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.crumbIdx);
+        state.pathStack = state.pathStack.slice(0, idx + 1);
+        state.currentParentId = state.pathStack[idx].id;
+        state.selectedIds.clear();
+        loadAllData();
       });
     });
-    container.querySelectorAll('[data-act]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.id;
-        const item = app.items.find(x => x.id === id);
-        if (!item) return;
-        if (btn.dataset.act === 'dl') downloadItem(item);
-        else if (btn.dataset.act === 'rename') openRenameModal(item);
-        else if (btn.dataset.act === 'del') deleteItems([id]);
-      });
-    });
-    container.querySelectorAll('.file-card, .file-row').forEach(el => {
-      el.addEventListener('click', () => {
-        const item = app.items.find(x => x.id === el.dataset.id);
-        if (!item) return;
-        if (item.isFolder) {
-          app.category = 'all';
-          app.currentFolderId = item.id;
-          app.folderPath.push({ id: item.id, name: item.name });
-          loadFiles();
-        } else {
-          openPreviewModal(item);
-        }
-      });
-    });
-
-    if (window.lucide) lucide.createIcons();
   }
 
   function updateBatchBar() {
-    const bar = document.getElementById('batch-bar');
-    bar.classList.toggle('hidden', app.selected.size === 0);
-    document.getElementById('batch-count').textContent = `已选 ${app.selected.size} 项`;
+    const bar = document.getElementById('batchBar');
+    const n = state.selectedIds.size;
+    document.getElementById('batchCount').textContent = n;
+    bar.classList.toggle('show', n > 0);
+    document.getElementById('btnPaste').style.display = state.clipboard ? 'inline-flex' : 'none';
   }
 
-  function updateClipboardBar() {
-    const bar = document.getElementById('clipboard-bar');
-    bar.classList.toggle('hidden', !app.clipboard.action || app.clipboard.ids.length === 0);
-    document.getElementById('clipboard-info').textContent = `剪贴板（${app.clipboard.action === 'move' ? '剪切移动' : '复制'}）：共 ${app.clipboard.ids.length} 项`;
-  }
+  function render() {
+    renderBreadcrumbs();
+    updateBatchBar();
+    document.getElementById('btnViewToggle').innerHTML = svgIcon(state.viewMode === 'grid' ? 'list' : 'grid', 17);
+    document.getElementById('btnTheme').innerHTML = svgIcon(state.dark ? 'sun' : 'moon', 17);
 
-  // ==================== Core Actions (Upload / E2EE / Preview / Download / CRUD) ====================
-  async function uploadFilesList(files, encrypt = false, passphrase = '') {
-    if (!files || !files.length) return;
-    const toast = document.getElementById('upload-toast');
-    const bar = document.getElementById('upload-bar');
-    const pct = document.getElementById('upload-pct');
-    const sub = document.getElementById('upload-sub');
-    toast.classList.remove('hidden');
+    const list = getFilteredItems();
+    const area = document.getElementById('contentArea');
 
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      document.getElementById('upload-title').textContent = encrypt ? `AES-256 加密上传 (${i+1}/${files.length})` : `正在上传 (${i+1}/${files.length})`;
-      sub.textContent = f.name;
-      const p = Math.round(((i) / files.length) * 100);
-      bar.style.width = p + '%'; pct.textContent = p + '%';
-
-      let uploadBlob = f;
-      if (encrypt) {
-        const plainBuf = await f.arrayBuffer();
-        const encBytes = await encryptBuffer(plainBuf, passphrase);
-        uploadBlob = new Blob([encBytes], { type: 'application/octet-stream' });
-      }
-
-      if (isLocalPreview) {
-        const newId = 'f_' + Date.now() + '_' + i;
-        demoBlobs.set(newId, new Uint8Array(await uploadBlob.arrayBuffer()));
-        app.demoItems.push({
-          id: newId, name: f.name, parentId: app.currentFolderId, isFolder: false,
-          size: uploadBlob.size, type: f.type || 'application/octet-stream',
-          uploadedAt: Date.now(), isProtected: false, isEncrypted: encrypt
-        });
-      } else {
-        const fd = new FormData();
-        fd.append('file', uploadBlob, f.name);
-        fd.append('parentId', app.currentFolderId);
-        fd.append('isEncrypted', encrypt ? 'true' : 'false');
-        fd.append('originalName', f.name);
-        fd.append('originalType', f.type || 'application/octet-stream');
-        try {
-          await apiFetch('/api/upload', { method: 'POST', body: fd });
-        } catch (err) {
-          showToast(`上传 ${f.name} 失败：${err.message}`, 'error');
-        }
-      }
-      const pEnd = Math.round(((i + 1) / files.length) * 100);
-      bar.style.width = pEnd + '%'; pct.textContent = pEnd + '%';
-    }
-    setTimeout(() => toast.classList.add('hidden'), 1200);
-    showToast(encrypt ? `已完成 ${files.length} 个文件的 AES-256 端到端加密上传` : `成功上传 ${files.length} 个文件`, 'success');
-    loadFiles();
-  }
-
-  function promptDecryptPassphrase(title, onConfirm) {
-    const body = `
-      <div class="space-y-2.5">
-        <div class="subtle border rounded-xl p-3 text-[11px]">该文件已使用 <b>AES-256-GCM</b> 端到端加密存储，请输入上传时设定的解密口令（全程仅在您的浏览器本地解密）。</div>
-        <input id="dec-pass" type="password" placeholder="输入加密口令..." class="w-full solid border rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-emerald-500/40" />
+    if (list.length === 0) {
+      area.innerHTML = `<div class="empty-state">
+        <div style="opacity:0.45;">${svgIcon('folder', 48)}</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);">当前目录为空</div>
+        <div style="font-size:13px;">拖拽文件到此处上传，或点击右上角「新建文档 / 目录」创建 Word / Excel / PPT</div>
       </div>`;
-    openModal(title, body, '<button id="dec-ok" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-medium">本地解密</button>');
-    document.getElementById('dec-pass').focus();
-    document.getElementById('dec-ok').addEventListener('click', () => {
-      const pass = document.getElementById('dec-pass').value;
-      if (!pass) { showToast('请输入口令', 'warn'); return; }
-      closeModal();
-      onConfirm(pass);
+      return;
+    }
+
+    if (state.viewMode === 'grid') {
+      area.innerHTML = `<div class="grid-view">${list.map(item => {
+        const info = classifyFile(item);
+        const sel = state.selectedIds.has(item.id);
+        const isOffice = ['word', 'excel', 'ppt'].includes(info.kind);
+        return `<div class="file-card ${sel ? 'selected' : ''}" data-id="${escHtml(item.id)}">
+          <div class="card-top">
+            <div class="file-icon-box ${info.cls}">${svgIcon(info.icon, 22)}</div>
+            <div class="card-badges">
+              ${isOffice ? `<span class="badge badge-office">${info.label}</span>` : ''}
+              ${item.isEncrypted ? `<span class="badge badge-e2ee">${svgIcon('shield', 11)}E2EE</span>` : ''}
+              ${item.isProtected ? `<span class="badge badge-lock">${svgIcon('lock', 11)}已锁</span>` : ''}
+              <button class="check-box" data-act="select" title="选择">${svgIcon('check', 12)}</button>
+            </div>
+          </div>
+          <div class="file-name" title="${escHtml(item.name)}">${escHtml(item.name)}</div>
+          <div class="file-meta">
+            <span>${item.isFolder ? '文件夹' : fmtSize(item.size)}</span>
+            <span>${fmtTime(item.uploadedAt || item.createdAt).slice(5, 16)}</span>
+          </div>
+          <div class="card-actions">
+            ${!item.isFolder ? `<button class="mini-btn" data-act="open" title="预览 / 在线编辑">${svgIcon('eye', 14)}</button>` : ''}
+            ${!item.isFolder ? `<button class="mini-btn" data-act="download" title="下载">${svgIcon('download', 14)}</button>` : ''}
+            <button class="mini-btn" data-act="rename" title="重命名">${svgIcon('edit', 14)}</button>
+            <button class="mini-btn danger" data-act="delete" title="删除">${svgIcon('trash', 14)}</button>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    } else {
+      area.innerHTML = `<table class="list-table">
+        <thead><tr>
+          <th style="width:36px;"></th>
+          <th>名称</th>
+          <th style="width:110px;">类型 / 状态</th>
+          <th style="width:100px;">大小</th>
+          <th style="width:150px;">修改时间</th>
+          <th style="width:140px;text-align:right;">操作</th>
+        </tr></thead>
+        <tbody>${list.map(item => {
+          const info = classifyFile(item);
+          const sel = state.selectedIds.has(item.id);
+          return `<tr class="list-row ${sel ? 'selected' : ''}" data-id="${escHtml(item.id)}">
+            <td><button class="check-box" data-act="select">${svgIcon('check', 12)}</button></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="file-icon-box ${info.cls}" style="width:32px;height:32px;border-radius:8px;">${svgIcon(info.icon, 16)}</div>
+                <span style="font-weight:600;">${escHtml(item.name)}</span>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span class="badge badge-office">${info.label}</span>
+                ${item.isEncrypted ? '<span class="badge badge-e2ee">E2EE</span>' : ''}
+                ${item.isProtected ? '<span class="badge badge-lock">已锁</span>' : ''}
+              </div>
+            </td>
+            <td style="color:var(--text-2);font-size:12.5px;">${item.isFolder ? '-' : fmtSize(item.size)}</td>
+            <td style="color:var(--text-2);font-size:12.5px;">${fmtTime(item.uploadedAt || item.createdAt)}</td>
+            <td style="text-align:right;">
+              ${!item.isFolder ? `<button class="mini-btn" data-act="open" title="预览 / 编辑">${svgIcon('eye', 14)}</button>` : ''}
+              ${!item.isFolder ? `<button class="mini-btn" data-act="download" title="下载">${svgIcon('download', 14)}</button>` : ''}
+              <button class="mini-btn" data-act="rename" title="重命名">${svgIcon('edit', 14)}</button>
+              <button class="mini-btn danger" data-act="delete" title="删除">${svgIcon('trash', 14)}</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`;
+    }
+
+    area.querySelectorAll('[data-id]').forEach(el => {
+      const id = el.dataset.id;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+
+      el.addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-act]');
+        if (actBtn) {
+          e.stopPropagation();
+          const act = actBtn.dataset.act;
+          if (act === 'select') {
+            if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+            else state.selectedIds.add(id);
+            render();
+          } else if (act === 'open') openItem(item);
+          else if (act === 'download') downloadItem(item);
+          else if (act === 'rename') promptRename(item);
+          else if (act === 'delete') deleteItems([item.id]);
+          return;
+        }
+        openItem(item);
+      });
     });
   }
 
-  async function fetchRawBuffer(item) {
-    if (isLocalPreview) {
-      const b = demoBlobs.get(item.id);
-      if (!b) throw new Error('演示文件无实体内容，请在左侧上传任意文件测试真实加解密');
-      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  // ==================== Modal Prompt Helper ====================
+  function openPrompt({ title, bodyHtml, okText = '确定', onOk }) {
+    const mask = document.getElementById('inputModal');
+    document.getElementById('inputModalTitle').textContent = title;
+    document.getElementById('inputModalBody').innerHTML = bodyHtml;
+    const okBtn = document.getElementById('inputModalOk');
+    okBtn.textContent = okText;
+    mask.classList.add('open');
+
+    const firstInput = mask.querySelector('input, textarea');
+    if (firstInput) setTimeout(() => firstInput.focus(), 50);
+
+    const close = () => { mask.classList.remove('open'); };
+    document.getElementById('inputModalClose').onclick = close;
+    document.getElementById('inputModalCancel').onclick = close;
+    okBtn.onclick = async () => {
+      const keepOpen = await onOk(mask);
+      if (keepOpen !== true) close();
+    };
+  }
+
+  // ==================== File Operations ====================
+  async function openItem(item) {
+    if (item.isFolder) {
+      if (item.isProtected && !state.isAuthed) {
+        toast('此文件夹已加密上锁，请先登录管理员', 'err');
+        promptAdminLogin();
+        return;
+      }
+      state.category = 'all';
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      updateCategoryNav();
+      state.currentParentId = item.id;
+      state.pathStack.push({ id: item.id, name: item.name });
+      state.selectedIds.clear();
+      await loadAllData();
+      return;
     }
-    const resp = await apiFetch(`/api/view?id=${encodeURIComponent(item.id)}`);
-    return resp.arrayBuffer();
+
+    if (item.isEncrypted) {
+      openPrompt({
+        title: `解密查看：${item.name}`,
+        bodyHtml: `<div>
+          <label class="field-label">请输入端到端加密口令（本地浏览器解密，口令绝不上传）</label>
+          <input type="password" id="e2eePwdInput" class="input" placeholder="输入加密口令（演示文件口令：123456）" />
+        </div>`,
+        okText: '本地解密并打开',
+        onOk: async (mask) => {
+          const pwd = mask.querySelector('#e2eePwdInput').value;
+          if (!pwd) { toast('请输入加密口令', 'err'); return true; }
+          try {
+            const encBuf = await fetchFileBuffer(item);
+            const plainBuf = await decryptBuffer(encBuf, pwd);
+            openStudio(item, plainBuf, pwd);
+          } catch (err) {
+            toast('解密失败：口令错误或文件损坏', 'err');
+            return true;
+          }
+        }
+      });
+      return;
+    }
+
+    try {
+      const buf = await fetchFileBuffer(item);
+      openStudio(item, buf, null);
+    } catch (err) {
+      toast(err.message || '打开文件失败', 'err');
+    }
   }
 
   async function downloadItem(item) {
     if (item.isEncrypted) {
-      promptDecryptPassphrase(`解密并下载 · ${item.name}`, async (pass) => {
-        try {
-          const encBuf = await fetchRawBuffer(item);
-          const plainBuf = await decryptBuffer(encBuf, pass);
-          const blob = new Blob([plainBuf], { type: item.type || 'application/octet-stream' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = item.name; a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 500);
-          showToast('解密成功，已开始下载原文件', 'success');
-        } catch (err) {
-          showToast('解密失败：口令错误或文件损坏', 'error');
+      openPrompt({
+        title: `下载加密文件：${item.name}`,
+        bodyHtml: `<div>
+          <label class="field-label">输入口令将本地解密后下载原文件；留空则直接下载 .ikenc 密文包</label>
+          <input type="password" id="dlPwd" class="input" placeholder="输入口令（留空下载密文）" />
+        </div>`,
+        okText: '开始下载',
+        onOk: async (mask) => {
+          const pwd = mask.querySelector('#dlPwd').value;
+          try {
+            const raw = await fetchFileBuffer(item);
+            let outBlob, dlName = item.name;
+            if (pwd) {
+              const plain = await decryptBuffer(raw, pwd);
+              outBlob = new Blob([plain], { type: item.type || 'application/octet-stream' });
+            } else {
+              outBlob = new Blob([raw], { type: 'application/octet-stream' });
+              dlName = item.name + '.ikenc';
+            }
+            triggerBlobDownload(outBlob, dlName);
+            toast('下载已开始', 'ok');
+          } catch (_) {
+            toast('口令错误，解密失败', 'err');
+            return true;
+          }
         }
       });
       return;
     }
-    if (isLocalPreview) {
-      try {
-        const buf = await fetchRawBuffer(item);
-        const url = URL.createObjectURL(new Blob([buf], { type: item.type }));
-        const a = document.createElement('a'); a.href = url; a.download = item.name; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 500);
-      } catch (e) { showToast(e.message, 'info'); }
+
+    if (state.isLocalPreview) {
+      const blob = state.demoBlobs.get(item.id);
+      if (blob) triggerBlobDownload(blob, item.name);
       return;
     }
-    const tk = app.token ? `&token=${encodeURIComponent(app.token)}` : '';
-    window.open(`/api/download?id=${encodeURIComponent(item.id)}${tk}`, '_blank');
+    const url = `/api/download?id=${encodeURIComponent(item.id)}${state.token ? '&token=' + encodeURIComponent(state.token) : ''}`;
+    window.open(url, '_blank');
   }
 
-  async function openPreviewModal(item) {
-    if (item.isEncrypted) {
-      promptDecryptPassphrase(`解密并预览 · ${item.name}`, async (pass) => {
-        try {
-          const encBuf = await fetchRawBuffer(item);
-          const plainBuf = await decryptBuffer(encBuf, pass);
-          renderPreviewContent(item, plainBuf);
-        } catch (err) {
-          showToast('解密失败：口令错误', 'error');
+  function triggerBlobDownload(blob, filename) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function promptRename(item) {
+    openPrompt({
+      title: '重命名',
+      bodyHtml: `<label class="field-label">新名称</label><input id="rnInput" class="input" value="${escHtml(item.name)}" />`,
+      onOk: async (mask) => {
+        const newName = mask.querySelector('#rnInput').value.trim();
+        if (!newName) return true;
+        if (state.isLocalPreview) {
+          const t = state.demoItems.find(x => x.id === item.id);
+          if (t) t.name = newName;
+          await loadAllData();
+          toast('重命名成功', 'ok');
+          return;
         }
-      });
-      return;
-    }
-    const ext = getExt(item.name);
-    if (['txt','md','json','js','ts','py','html','css'].includes(ext)) {
-      try {
-        const buf = await fetchRawBuffer(item);
-        renderTextEditorModal(item, new TextDecoder().decode(buf));
-      } catch (e) { showToast(e.message, 'warn'); }
-      return;
-    }
-    if (isLocalPreview) {
-      try {
-        const buf = await fetchRawBuffer(item);
-        renderPreviewContent(item, buf);
-      } catch (e) { showToast(e.message, 'info'); }
-      return;
-    }
-    const tk = app.token ? `&token=${encodeURIComponent(app.token)}` : '';
-    const streamUrl = `/api/view?id=${encodeURIComponent(item.id)}${tk}`;
-    renderPreviewContent(item, null, streamUrl);
-  }
-
-  function renderTextEditorModal(item, text) {
-    const body = `<textarea id="txt-editor" rows="16" class="w-full solid border rounded-xl p-3 font-mono text-xs outline-none focus:ring-2 focus:ring-blue-500/35">${text.replace(/</g, '&lt;')}</textarea>`;
-    const footer = `
-      <button id="te-dl" class="mr-auto px-3 py-1.5 rounded-xl subtle border text-xs">下载</button>
-      <button id="te-close" class="px-3 py-1.5 rounded-xl subtle border text-xs">关闭</button>
-      ${!item.isEncrypted ? '<button id="te-save" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium">保存修改</button>' : ''}`;
-    openModal(`在线编辑 · ${item.name}`, body, footer);
-    document.getElementById('te-close').addEventListener('click', closeModal);
-    document.getElementById('te-dl').addEventListener('click', () => downloadItem(item));
-    document.getElementById('te-save')?.addEventListener('click', async () => {
-      const content = document.getElementById('txt-editor').value;
-      if (isLocalPreview) {
-        demoBlobs.set(item.id, new TextEncoder().encode(content));
-        item.size = content.length;
-        showToast('已保存到本地演示文档', 'success'); closeModal(); renderFiles(); return;
+        const res = await apiFetch('rename', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: item.id, newName })
+        });
+        if (!res.ok) { toast('重命名失败，请检查权限', 'err'); return true; }
+        toast('重命名成功', 'ok');
+        await loadAllData();
       }
-      try {
-        await apiFetch('/api/text/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id, name: item.name, content }) });
-        showToast('文档已保存', 'success'); closeModal(); loadFiles();
-      } catch (e) { showToast('保存失败：' + e.message, 'error'); }
-    });
-  }
-
-  function renderPreviewContent(item, plainBuf = null, streamUrl = '') {
-    const ext = getExt(item.name);
-    const blobUrl = plainBuf ? URL.createObjectURL(new Blob([plainBuf], { type: item.type || 'application/octet-stream' })) : streamUrl;
-    let body = '';
-    if (['txt','md','json','js','ts','py','html','css'].includes(ext) && plainBuf) {
-      renderTextEditorModal(item, new TextDecoder().decode(plainBuf));
-      return;
-    } else if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) {
-      body = `<div class="flex justify-center"><img src="${blobUrl}" class="max-h-[65vh] rounded-xl object-contain" /></div>`;
-    } else if (['mp4','webm','ogg','mov'].includes(ext)) {
-      body = `<video src="${blobUrl}" controls class="w-full max-h-[65vh] rounded-xl bg-black"></video>`;
-    } else if (['mp3','wav','flac','aac'].includes(ext)) {
-      body = `<div class="py-8 flex justify-center"><audio src="${blobUrl}" controls class="w-full"></audio></div>`;
-    } else if (ext === 'pdf') {
-      body = `<iframe src="${blobUrl}" class="w-full h-[65vh] rounded-xl border"></iframe>`;
-    } else {
-      body = `<div class="py-10 text-center muted">该文件格式暂不支持直接预览，请点击下方按钮下载查看。</div>`;
-    }
-    openModal(`预览 · ${item.name}`, body, `<button id="pv-dl" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium">下载文件</button>`);
-    document.getElementById('pv-dl').addEventListener('click', () => downloadItem(item));
-  }
-
-  function openAuthModal() {
-    if (app.token) {
-      openModal('管理员安全状态', '<div class="subtle border rounded-xl p-4 text-xs">当前已通过 <b>HMAC-SHA256 签名令牌</b> 解锁管理员权限（有效期 7 天），可访问上锁目录、删除文件及同步 R2 存储桶。</div>',
-        '<button id="am-logout" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-medium">锁定并退出管理员</button>');
-      document.getElementById('am-logout').addEventListener('click', () => {
-        app.token = '';
-        try { localStorage.removeItem('ikimi_token_v2'); } catch (_) {}
-        renderThemeAndAuth(); closeModal(); loadFiles();
-        showToast('已切换回访客锁定状态', 'info');
-      });
-      return;
-    }
-    const body = `
-      <div class="space-y-3">
-        <div class="subtle border rounded-xl p-3 text-[11px] leading-relaxed">输入管理员密码以解锁受保护目录与删除权限（后端采用 SHA-256 校验并签发 7 天有效期的 HMAC-SHA256 令牌）。</div>
-        <input id="am-pass" type="password" placeholder="请输入管理员密码..." class="w-full solid border rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500/40" />
-      </div>`;
-    openModal('解锁管理员权限', body, '<button id="am-submit" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium">验证解锁</button>');
-    document.getElementById('am-pass').focus();
-    document.getElementById('am-submit').addEventListener('click', async () => {
-      const password = document.getElementById('am-pass').value;
-      if (!password) return;
-      if (isLocalPreview) {
-        app.token = 'demo_hmac_token';
-        renderThemeAndAuth(); closeModal(); loadFiles();
-        showToast('预览模式已解锁管理员状态', 'success');
-        return;
-      }
-      try {
-        const res = await fetch('/api/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
-        if (!res.ok) throw new Error('密码错误');
-        const data = await res.json();
-        app.token = data.token;
-        try { localStorage.setItem('ikimi_token_v2', app.token); } catch (_) {}
-        renderThemeAndAuth(); closeModal(); loadFiles();
-        showToast(data.usingEnvPassword ? '管理员已解锁（安全环境变量模式）' : '管理员已解锁（建议在 Cloudflare 配置 ADMIN_PASSWORD 环境变量）', 'success');
-      } catch (e) { showToast('验证失败：' + e.message, 'error'); }
-    });
-  }
-
-  function openRenameModal(item) {
-    openModal('重命名', `<input id="rn-input" value="${item.name}" class="w-full solid border rounded-xl px-3 py-2 text-xs" />`,
-      '<button id="rn-ok" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium">确认</button>');
-    document.getElementById('rn-ok').addEventListener('click', async () => {
-      const newName = document.getElementById('rn-input').value.trim();
-      if (!newName) return;
-      if (isLocalPreview) { item.name = newName; closeModal(); renderFiles(); return; }
-      try {
-        await apiFetch('/api/rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: item.id, newName }) });
-        closeModal(); loadFiles(); showToast('重命名成功', 'success');
-      } catch (e) { showToast('重命名失败：' + e.message, 'error'); }
     });
   }
 
   async function deleteItems(ids) {
-    if (!ids.length) return;
-    if (isLocalPreview) {
-      const s = new Set(ids);
-      app.demoItems = app.demoItems.filter(i => !s.has(i.id));
-      loadFiles(); showToast(`已删除 ${ids.length} 项`, 'info'); return;
+    if (!state.isAuthed) {
+      toast('删除操作需要管理员权限，请先登录', 'err');
+      promptAdminLogin();
+      return;
     }
-    try {
-      await apiFetch('/api/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
-      loadFiles(); showToast(`已删除 ${ids.length} 项`, 'success');
-    } catch (e) {
-      if (e.message === 'FORBIDDEN') { showToast('删除需要管理员权限，请先解锁', 'warn'); openAuthModal(); }
-      else showToast('删除失败：' + e.message, 'error');
-    }
-  }
-
-  async function setProtect(ids, protect) {
-    if (isLocalPreview) {
-      const s = new Set(ids);
-      app.demoItems.forEach(i => { if (s.has(i.id)) i.isProtected = protect; });
-      loadFiles(); showToast(protect ? '已上锁保护' : '已解除上锁', 'success'); return;
-    }
-    try {
-      await apiFetch('/api/auth/protect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, protect }) });
-      loadFiles(); showToast(protect ? '已上锁保护（子目录自动继承）' : '已解除上锁', 'success');
-    } catch (e) {
-      if (e.message === 'FORBIDDEN') { showToast('请先解锁管理员权限', 'warn'); openAuthModal(); }
-      else showToast('操作失败：' + e.message, 'error');
-    }
-  }
-
-  // ==================== Event Bindings ====================
-  function bindEvents() {
-    document.getElementById('btn-theme').addEventListener('click', () => {
-      app.darkMode = !app.darkMode;
-      try { localStorage.setItem('ikimi_dark', app.darkMode ? '1' : '0'); } catch (_) {}
-      renderThemeAndAuth();
-    });
-    document.getElementById('btn-auth').addEventListener('click', openAuthModal);
-    document.getElementById('btn-mobile-nav').addEventListener('click', () => {
-      const sb = document.getElementById('sidebar');
-      sb.classList.toggle('hidden'); sb.classList.toggle('flex');
-      sb.classList.toggle('fixed'); sb.classList.toggle('inset-y-0'); sb.classList.toggle('left-0');
-    });
-    document.getElementById('btn-hide-demo-banner').addEventListener('click', () => document.getElementById('demo-banner').classList.add('hidden'));
-
-    // Category tabs
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        app.category = btn.dataset.cat;
-        document.querySelectorAll('.cat-btn').forEach(b => {
-          const act = b.dataset.cat === app.category;
-          b.className = `cat-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium ${act ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300' : 'hover:bg-slate-200/50 dark:hover:bg-slate-800/70'}`;
+    openPrompt({
+      title: '确认永久删除',
+      bodyHtml: `<div style="font-size:13.5px;color:var(--text-2);">确定要删除选中的 <strong>${ids.length}</strong> 个项目吗？如果是文件夹，内部子文件也将从 R2 中同步删除，无法恢复。</div>`,
+      okText: '确认删除',
+      onOk: async () => {
+        if (state.isLocalPreview) {
+          const delSet = new Set(ids);
+          let q = [...ids];
+          while (q.length) {
+            const cur = q.shift();
+            state.demoItems.filter(x => x.parentId === cur).forEach(c => { delSet.add(c.id); if (c.isFolder) q.push(c.id); });
+          }
+          state.demoItems = state.demoItems.filter(x => !delSet.has(x.id));
+          delSet.forEach(id => state.demoBlobs.delete(id));
+          state.selectedIds.clear();
+          await loadAllData();
+          toast('已删除', 'ok');
+          return;
+        }
+        const res = await apiFetch('delete', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids })
         });
-        loadFiles();
-      });
+        if (!res.ok) { toast('删除失败', 'err'); return true; }
+        state.selectedIds.clear();
+        toast('已永久删除', 'ok');
+        await loadAllData();
+      }
     });
+  }
 
-    // View & sort & search
-    document.getElementById('btn-view-grid').addEventListener('click', () => { app.viewMode = 'grid'; try { localStorage.setItem('ikimi_view', 'grid'); } catch (_) {} renderThemeAndAuth(); renderFiles(); });
-    document.getElementById('btn-view-list').addEventListener('click', () => { app.viewMode = 'list'; try { localStorage.setItem('ikimi_view', 'list'); } catch (_) {} renderThemeAndAuth(); renderFiles(); });
-    document.getElementById('search-input').addEventListener('input', renderFiles);
-    document.getElementById('sort-select').addEventListener('change', renderFiles);
+  // ==================== Online Office Studio (Word / Excel / PPT / Text / Media) ====================
+  let studioCleanup = null;
 
-    // Upload normal & E2EE
-    const picker = document.getElementById('file-picker');
-    document.getElementById('btn-upload-normal').addEventListener('click', () => { app.uploadEncryptMode = false; picker.value = ''; picker.click(); });
-    document.getElementById('btn-upload-enc').addEventListener('click', () => {
-      const body = `
-        <div class="space-y-2.5">
-          <div class="subtle border rounded-xl p-3 text-[11px] leading-relaxed">文件将在上传前由浏览器使用 <b>AES-256-GCM + PBKDF2</b> 本地加密，Cloudflare R2 存储桶仅保存密文，请务必牢记口令！</div>
-          <input id="enc-pass" type="password" placeholder="设置加密口令（至少 4 位）..." class="w-full solid border rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-emerald-500/40" />
-        </div>`;
-      openModal('AES-256 端到端加密上传', body, '<button id="enc-next" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-medium">选择文件并加密上传</button>');
-      document.getElementById('enc-pass').focus();
-      document.getElementById('enc-next').addEventListener('click', () => {
-        const p = document.getElementById('enc-pass').value;
-        if (p.length < 4) { showToast('请设置至少 4 位加密口令', 'warn'); return; }
-        app.uploadEncryptMode = true;
-        app.uploadPassphrase = p;
-        closeModal();
-        picker.value = ''; picker.click();
-      });
-    });
-    picker.addEventListener('change', (e) => {
-      if (e.target.files?.length) uploadFilesList(Array.from(e.target.files), app.uploadEncryptMode, app.uploadPassphrase);
-    });
+  function closeStudio() {
+    if (studioCleanup) { studioCleanup(); studioCleanup = null; }
+    document.getElementById('studioModal').classList.remove('open');
+    document.getElementById('studioBody').innerHTML = '';
+    document.getElementById('studioToolbar').innerHTML = '';
+  }
 
-    // Drag and Drop upload
-    const dz = document.getElementById('drop-zone');
-    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drop-active'); });
-    dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
-    dz.addEventListener('drop', (e) => {
-      e.preventDefault(); dz.classList.remove('drop-active');
-      if (e.dataTransfer?.files?.length) uploadFilesList(Array.from(e.dataTransfer.files), false, '');
-    });
+  async function openStudio(item, arrayBuffer, e2eePassphrase = null) {
+    const info = classifyFile(item);
+    document.getElementById('studioModal').classList.add('open');
+    document.getElementById('studioIcon').innerHTML = svgIcon(info.icon, 20);
+    document.getElementById('studioTitle').textContent = item.name;
 
-    // New folder & New note
-    document.getElementById('btn-new-folder').addEventListener('click', () => {
-      openModal('新建文件夹', '<input id="nf-name" placeholder="输入文件夹名称..." class="w-full solid border rounded-xl px-3 py-2 text-xs" />',
-        '<button id="nf-ok" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium">创建</button>');
-      document.getElementById('nf-name').focus();
-      document.getElementById('nf-ok').addEventListener('click', async () => {
-        const name = document.getElementById('nf-name').value.trim();
-        if (!name) return;
-        if (isLocalPreview) {
-          app.demoItems.push({ id: 'fd_' + Date.now(), name, parentId: app.currentFolderId, isFolder: true, size: 0, createdAt: Date.now(), isProtected: false });
-          closeModal(); loadFiles(); return;
-        }
-        try {
-          await apiFetch('/api/folder/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, parentId: app.currentFolderId }) });
-          closeModal(); loadFiles(); showToast('文件夹已创建', 'success');
-        } catch (e) { showToast('创建失败：' + e.message, 'error'); }
-      });
-    });
+    const badge = document.getElementById('studioBadge');
+    badge.style.display = 'inline-flex';
+    badge.textContent = e2eePassphrase ? `${info.label} · E2EE 已解密` : info.label;
 
-    document.getElementById('btn-new-note').addEventListener('click', () => {
-      const body = `
-        <div class="space-y-2.5">
-          <input id="nn-name" placeholder="文件名，如 笔记.md" value="未命名.md" class="w-full solid border rounded-xl px-3 py-2 text-xs" />
-          <textarea id="nn-content" rows="10" placeholder="输入文档内容..." class="w-full solid border rounded-xl p-3 font-mono text-xs"></textarea>
-        </div>`;
-      openModal('新建在线文档', body, '<button id="nn-ok" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-medium">保存创建</button>');
-      document.getElementById('nn-ok').addEventListener('click', async () => {
-        const name = document.getElementById('nn-name').value.trim() || '未命名.txt';
-        const content = document.getElementById('nn-content').value;
-        if (isLocalPreview) {
-          const id = 'nt_' + Date.now();
-          demoBlobs.set(id, new TextEncoder().encode(content));
-          app.demoItems.push({ id, name, parentId: app.currentFolderId, isFolder: false, size: content.length, type: 'text/plain; charset=utf-8', uploadedAt: Date.now(), isProtected: false });
-          closeModal(); loadFiles(); return;
-        }
-        try {
-          await apiFetch('/api/text/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, parentId: app.currentFolderId, content }) });
-          closeModal(); loadFiles(); showToast('文档已创建', 'success');
-        } catch (e) { showToast('创建失败：' + e.message, 'error'); }
-      });
-    });
+    const toolbar = document.getElementById('studioToolbar');
+    const body = document.getElementById('studioBody');
+    toolbar.innerHTML = '';
+    body.innerHTML = '<div class="empty-state">正在加载文档引擎...</div>';
 
-    // R2 Sync
-    document.getElementById('btn-sync-r2').addEventListener('click', async () => {
-      if (isLocalPreview) { showToast('演示模式无需同步，部署上线后可一键扫描 R2 桶已有文件', 'info'); return; }
+    const saveHelper = async (plainBlob, extLabel) => {
       try {
-        const res = await apiFetch('/api/sync');
-        const d = await res.json();
-        showToast(`R2 同步完成，新增索引 ${d.addedCount || 0} 个文件`, 'success');
-        loadFiles();
-      } catch (e) {
-        if (e.message === 'FORBIDDEN') { showToast('同步 R2 需要管理员权限，请先解锁', 'warn'); openAuthModal(); }
-        else showToast('同步失败：' + e.message, 'error');
+        let finalBlob = plainBlob;
+        if (e2eePassphrase) {
+          const encBytes = await encryptBuffer(await plainBlob.arrayBuffer(), e2eePassphrase);
+          finalBlob = new Blob([encBytes], { type: 'application/octet-stream' });
+        }
+        await saveReplacedBlob(item, finalBlob, Boolean(e2eePassphrase));
+        toast(`${extLabel} 已保存${e2eePassphrase ? '（已重新 AES-256-GCM 加密）' : '到云端'}`, 'ok');
+      } catch (err) {
+        toast('保存失败：' + err.message, 'err');
       }
-    });
+    };
 
-    // Batch actions & Clipboard
-    document.getElementById('btn-select-all').addEventListener('click', () => { getFilteredSortedItems().forEach(i => app.selected.add(i.id)); updateBatchBar(); renderFiles(); });
-    document.getElementById('btn-clear-sel').addEventListener('click', () => { app.selected.clear(); updateBatchBar(); renderFiles(); });
-    document.getElementById('btn-batch-del').addEventListener('click', () => deleteItems([...app.selected]));
-    document.getElementById('btn-batch-lock').addEventListener('click', () => setProtect([...app.selected], true));
-    document.getElementById('btn-batch-unlock').addEventListener('click', () => setProtect([...app.selected], false));
-    document.getElementById('btn-batch-copy').addEventListener('click', () => { app.clipboard = { action: 'copy', ids: [...app.selected] }; app.selected.clear(); updateBatchBar(); updateClipboardBar(); renderFiles(); });
-    document.getElementById('btn-batch-move').addEventListener('click', () => { app.clipboard = { action: 'move', ids: [...app.selected] }; app.selected.clear(); updateBatchBar(); updateClipboardBar(); renderFiles(); });
-    document.getElementById('btn-cancel-clip').addEventListener('click', () => { app.clipboard = { action: null, ids: [] }; updateClipboardBar(); });
-    document.getElementById('btn-paste-here').addEventListener('click', async () => {
-      const { action, ids } = app.clipboard;
-      if (!action || !ids.length) return;
-      if (isLocalPreview) {
-        ids.forEach(id => {
-          const it = app.demoItems.find(x => x.id === id);
-          if (!it) return;
-          if (action === 'move') it.parentId = app.currentFolderId;
-          else if (!it.isFolder) app.demoItems.push({ ...it, id: 'cp_' + Date.now() + Math.random(), parentId: app.currentFolderId });
+    // 1. WORD (.docx) Preview & Online Rich-Text Editor
+    if (info.kind === 'word') {
+      let mode = 'preview';
+      let currentBuf = arrayBuffer;
+      let editorEl = null;
+
+      const renderWord = async () => {
+        toolbar.innerHTML = `
+          <button class="btn btn-soft btn-sm" id="wdToggle">${svgIcon(mode === 'preview' ? 'edit' : 'eye', 14)}${mode === 'preview' ? '切换在线编辑' : '返回排版预览'}</button>
+          ${mode === 'edit' ? `<button class="btn btn-primary btn-sm" id="wdSave">${svgIcon('save', 14)}保存到云盘</button>` : ''}
+          <button class="btn btn-soft btn-sm" id="wdExport">${svgIcon('download', 14)}导出 .docx</button>
+          <button class="btn btn-soft btn-icon" id="studioCloseBtn">${svgIcon('x', 16)}</button>
+        `;
+        document.getElementById('studioCloseBtn').onclick = closeStudio;
+
+        if (mode === 'preview') {
+          body.innerHTML = '<div class="docx-stage"><div id="docxPreviewHost"></div></div>';
+          const host = document.getElementById('docxPreviewHost');
+          const docxLib = await waitForLib('docx', 6000);
+          const jszipLib = await waitForLib('JSZip', 6000);
+          if (docxLib && jszipLib) {
+            try {
+              await docxLib.renderAsync(currentBuf, host, null, { inWrapper: true, ignoreWidth: false });
+            } catch (_) {
+              const fallbackHtml = await parseDocxToHtml(currentBuf);
+              host.innerHTML = `<div class="word-paper">${fallbackHtml}</div>`;
+            }
+          } else {
+            const fallbackHtml = await parseDocxToHtml(currentBuf);
+            host.innerHTML = `<div class="word-paper">${fallbackHtml}</div>`;
+          }
+        } else {
+          const initialHtml = await parseDocxToHtml(currentBuf);
+          body.innerHTML = `<div class="word-editor-wrap">
+            <div class="fmt-toolbar">
+              <button class="fmt-btn" data-cmd="formatBlock" data-val="H1">H1 标题</button>
+              <button class="fmt-btn" data-cmd="formatBlock" data-val="H2">H2 小标题</button>
+              <button class="fmt-btn" data-cmd="formatBlock" data-val="P">正文</button>
+              <span class="fmt-sep"></span>
+              <button class="fmt-btn" data-cmd="bold"><strong>B</strong></button>
+              <button class="fmt-btn" data-cmd="italic"><em>I</em></button>
+              <button class="fmt-btn" data-cmd="underline"><u>U</u></button>
+              <span class="fmt-sep"></span>
+              <button class="fmt-btn" data-cmd="insertUnorderedList">• 项目列表</button>
+              <button class="fmt-btn" data-cmd="insertOrderedList">1. 编号列表</button>
+              <span class="fmt-sep"></span>
+              <button class="fmt-btn" data-cmd="justifyLeft">左对齐</button>
+              <button class="fmt-btn" data-cmd="justifyCenter">居中</button>
+              <button class="fmt-btn" data-cmd="justifyRight">右对齐</button>
+            </div>
+            <div class="word-paper-scroll">
+              <div class="word-paper" id="wordPaper" contenteditable="true">${initialHtml}</div>
+            </div>
+          </div>`;
+          editorEl = document.getElementById('wordPaper');
+          body.querySelectorAll('.fmt-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              editorEl.focus();
+              document.execCommand(b.dataset.cmd, false, b.dataset.val || null);
+            });
+          });
+        }
+
+        document.getElementById('wdToggle').onclick = async () => {
+          if (mode === 'edit' && editorEl) {
+            const blocks = extractBlocksFromEditor(editorEl);
+            const blob = await buildDocxBlob(blocks);
+            currentBuf = await blob.arrayBuffer();
+          }
+          mode = mode === 'preview' ? 'edit' : 'preview';
+          renderWord();
+        };
+
+        const saveBtn = document.getElementById('wdSave');
+        if (saveBtn) {
+          saveBtn.onclick = async () => {
+            const blocks = extractBlocksFromEditor(editorEl);
+            const blob = await buildDocxBlob(blocks);
+            currentBuf = await blob.arrayBuffer();
+            await saveHelper(blob, 'Word 文档');
+          };
+        }
+
+        document.getElementById('wdExport').onclick = async () => {
+          let blob;
+          if (mode === 'edit' && editorEl) {
+            blob = await buildDocxBlob(extractBlocksFromEditor(editorEl));
+          } else {
+            blob = new Blob([currentBuf], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+          }
+          triggerBlobDownload(blob, item.name.endsWith('.docx') ? item.name : item.name + '.docx');
+        };
+      };
+
+      await renderWord();
+      return;
+    }
+
+    // 2. EXCEL (.xlsx / .xls / .csv) Multi-Sheet Interactive Spreadsheet Editor
+    if (info.kind === 'excel') {
+      const XLSX = await waitForLib('XLSX', 8000);
+      if (!XLSX) {
+        body.innerHTML = '<div class="empty-state">SheetJS 表格引擎未能加载，请检查网络连接</div>';
+        toolbar.innerHTML = `<button class="btn btn-soft btn-icon" id="studioCloseBtn">${svgIcon('x', 16)}</button>`;
+        document.getElementById('studioCloseBtn').onclick = closeStudio;
+        return;
+      }
+
+      const ext = extOf(item.name);
+      const wb = ext === 'csv'
+        ? XLSX.read(new TextDecoder('utf-8').decode(arrayBuffer), { type: 'string' })
+        : XLSX.read(arrayBuffer, { type: 'array' });
+
+      const sheetsData = {};
+      wb.SheetNames.forEach(sn => {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '' });
+        const maxCols = Math.max(6, ...rows.map(r => r.length));
+        const padded = rows.map(r => {
+          const copy = [...r];
+          while (copy.length < maxCols) copy.push('');
+          return copy;
         });
-        app.clipboard = { action: null, ids: [] }; updateClipboardBar(); loadFiles(); showToast('粘贴完成', 'success'); return;
-      }
-      const ep = action === 'move' ? '/api/move' : '/api/copy';
-      for (const id of ids) {
-        try { await apiFetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, targetParentId: app.currentFolderId }) }); } catch (_) {}
-      }
-      app.clipboard = { action: null, ids: [] }; updateClipboardBar(); loadFiles(); showToast('粘贴操作完成', 'success');
-    });
+        while (padded.length < 12) padded.push(Array(maxCols).fill(''));
+        sheetsData[sn] = padded;
+      });
 
-    // Modal close
-    document.getElementById('modal-close').addEventListener('click', closeModal);
-    document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
+      let sheetNames = [...wb.SheetNames];
+      if (!sheetNames.length) {
+        sheetNames = ['Sheet1'];
+        sheetsData['Sheet1'] = Array.from({ length: 12 }, () => Array(6).fill(''));
+      }
+      let activeSheet = sheetNames[0];
+
+      const colLetter = (n) => {
+        let s = '';
+        while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+        return s;
+      };
+
+      const buildWorkbookBlob = () => {
+        const outWb = XLSX.utils.book_new();
+        sheetNames.forEach(sn => {
+          const ws = XLSX.utils.aoa_to_sheet(sheetsData[sn]);
+          XLSX.utils.book_append_sheet(outWb, ws, sn);
+        });
+        if (ext === 'csv') {
+          const csv = XLSX.utils.sheet_to_csv(outWb.Sheets[sheetNames[0]]);
+          return new Blob(['\uFEFF' + csv], { type: 'text/csv; charset=utf-8' });
+        }
+        const arr = XLSX.write(outWb, { bookType: 'xlsx', type: 'array' });
+        return new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      };
+
+      const renderExcel = () => {
+        const grid = sheetsData[activeSheet];
+        const colCount = grid[0]?.length || 6;
+
+        toolbar.innerHTML = `
+          <button class="btn btn-soft btn-sm" id="xlAddRow">+ 添加行</button>
+          <button class="btn btn-soft btn-sm" id="xlAddCol">+ 添加列</button>
+          <button class="btn btn-primary btn-sm" id="xlSave">${svgIcon('save', 14)}保存到云盘</button>
+          <button class="btn btn-soft btn-sm" id="xlExport">${svgIcon('download', 14)}导出表格</button>
+          <button class="btn btn-soft btn-icon" id="studioCloseBtn">${svgIcon('x', 16)}</button>
+        `;
+        document.getElementById('studioCloseBtn').onclick = closeStudio;
+
+        body.innerHTML = `<div class="excel-wrap">
+          <div class="excel-formula-bar">
+            <span class="cell-ref" id="xlCellRef">A1</span>
+            <input id="xlFormulaInput" class="input" style="height:30px;padding:4px 10px;" placeholder="选中任意单元格即可直接在线编辑..." />
+          </div>
+          <div class="excel-grid-scroll">
+            <table class="excel-table">
+              <thead><tr>
+                <th class="row-hdr">#</th>
+                ${Array.from({ length: colCount }, (_, c) => `<th>${colLetter(c)}</th>`).join('')}
+              </tr></thead>
+              <tbody>
+                ${grid.map((row, r) => `<tr>
+                  <td class="row-num">${r + 1}</td>
+                  ${row.map((val, c) => `<td class="cell"><input data-r="${r}" data-c="${c}" value="${escHtml(val)}" /></td>`).join('')}
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="excel-sheets-bar">
+            ${sheetNames.map(sn => `<button class="sheet-tab ${sn === activeSheet ? 'active' : ''}" data-sn="${escHtml(sn)}">${escHtml(sn)}</button>`).join('')}
+            <button class="btn btn-soft btn-sm" id="xlNewSheet">+ 新建工作表</button>
+          </div>
+        </div>`;
+
+        let focusedCell = null;
+        const refEl = document.getElementById('xlCellRef');
+        const formulaEl = document.getElementById('xlFormulaInput');
+
+        body.querySelectorAll('.excel-table td.cell input').forEach(inp => {
+          const r = Number(inp.dataset.r), c = Number(inp.dataset.c);
+          inp.addEventListener('focus', () => {
+            focusedCell = { r, c, inp };
+            refEl.textContent = colLetter(c) + (r + 1);
+            formulaEl.value = grid[r][c] ?? '';
+          });
+          inp.addEventListener('input', () => {
+            grid[r][c] = inp.value;
+            formulaEl.value = inp.value;
+          });
+        });
+
+        formulaEl.addEventListener('input', () => {
+          if (!focusedCell) return;
+          grid[focusedCell.r][focusedCell.c] = formulaEl.value;
+          focusedCell.inp.value = formulaEl.value;
+        });
+
+        body.querySelectorAll('.sheet-tab').forEach(t => {
+          t.addEventListener('click', () => { activeSheet = t.dataset.sn; renderExcel(); });
+        });
+
+        document.getElementById('xlNewSheet').onclick = () => {
+          const name = `Sheet${sheetNames.length + 1}`;
+          sheetNames.push(name);
+          sheetsData[name] = Array.from({ length: 12 }, () => Array(6).fill(''));
+          activeSheet = name;
+          renderExcel();
+        };
+
+        document.getElementById('xlAddRow').onclick = () => {
+          grid.push(Array(colCount).fill(''));
+          renderExcel();
+        };
+        document.getElementById('xlAddCol').onclick = () => {
+          grid.forEach(r => r.push(''));
+          renderExcel();
+        };
+        document.getElementById('xlSave').onclick = async () => {
+          await saveHelper(buildWorkbookBlob(), 'Excel 表格');
+        };
+        document.getElementById('xlExport').onclick = () => {
+          triggerBlobDownload(buildWorkbookBlob(), item.name);
+        };
+      };
+
+      renderExcel();
+      return;
+    }
+
+    // 3. PPT (.pptx) Slide Deck Preview, Fullscreen Present & Online Slide Editor
+    if (info.kind === 'ppt') {
+      let slides = await parsePptxSlides(arrayBuffer);
+      let curIdx = 0;
+      let mode = 'preview';
+
+      const onKey = (e) => {
+        if (mode !== 'preview') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          if (curIdx < slides.length - 1) { curIdx++; renderPpt(); }
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (curIdx > 0) { curIdx--; renderPpt(); }
+        }
+      };
+      window.addEventListener('keydown', onKey);
+      studioCleanup = () => window.removeEventListener('keydown', onKey);
+
+      const renderPpt = () => {
+        if (curIdx >= slides.length) curIdx = slides.length - 1;
+        if (curIdx < 0) curIdx = 0;
+        const cur = slides[curIdx];
+
+        toolbar.innerHTML = `
+          <button class="btn btn-soft btn-sm" id="pptToggle">${svgIcon(mode === 'preview' ? 'edit' : 'eye', 14)}${mode === 'preview' ? '切换在线编辑' : '返回演示预览'}</button>
+          <button class="btn btn-soft btn-sm" id="pptAddSlide">+ 新增幻灯片</button>
+          ${mode === 'preview' ? `<button class="btn btn-emerald btn-sm" id="pptPresent">${svgIcon('play', 14)}全屏放映</button>` : ''}
+          <button class="btn btn-primary btn-sm" id="pptSave">${svgIcon('save', 14)}保存到云盘</button>
+          <button class="btn btn-soft btn-sm" id="pptExport">${svgIcon('download', 14)}导出 .pptx</button>
+          <button class="btn btn-soft btn-icon" id="studioCloseBtn">${svgIcon('x', 16)}</button>
+        `;
+        document.getElementById('studioCloseBtn').onclick = closeStudio;
+
+        body.innerHTML = `<div class="ppt-wrap">
+          <div class="ppt-thumbs">
+            ${slides.map((s, idx) => `<div class="ppt-thumb ${idx === curIdx ? 'active' : ''}" data-sidx="${idx}">
+              <div class="ppt-thumb-num"><span>第 ${idx + 1} 页</span><span>${s.bullets.length} 要点</span></div>
+              <div class="ppt-thumb-title">${escHtml(s.title || '无标题')}</div>
+            </div>`).join('')}
+          </div>
+          <div class="ppt-stage" id="pptStage">
+            <div class="ppt-slide-canvas ppt-theme-${escHtml(cur.theme || 'blue')}" id="pptSlideCanvas">
+              <div class="ppt-slide-title">${escHtml(cur.title || '无标题幻灯片')}</div>
+              <ul class="ppt-slide-bullets">
+                ${(cur.bullets || []).filter(Boolean).map(b => `<li><span>${escHtml(b)}</span></li>`).join('')}
+              </ul>
+              <div class="ppt-slide-footer">IKIMI Drive Pro · ${curIdx + 1} / ${slides.length}</div>
+            </div>
+
+            ${mode === 'edit' ? `<div class="ppt-editor-panel">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+                <div style="flex:1;min-width:220px;">
+                  <label class="field-label">幻灯片标题</label>
+                  <input id="pptTitleIn" class="input" value="${escHtml(cur.title)}" />
+                </div>
+                <div style="width:160px;">
+                  <label class="field-label">配色主题</label>
+                  <select id="pptThemeSel" class="input">
+                    <option value="blue" ${cur.theme === 'blue' ? 'selected' : ''}>深蓝商务</option>
+                    <option value="emerald" ${cur.theme === 'emerald' ? 'selected' : ''}>翡翠科技</option>
+                    <option value="violet" ${cur.theme === 'violet' ? 'selected' : ''}>极光紫</option>
+                    <option value="light" ${cur.theme === 'light' ? 'selected' : ''}>极简白</option>
+                  </select>
+                </div>
+                ${slides.length > 1 ? `<button class="btn btn-danger btn-sm" id="pptDelSlide">删除本页</button>` : ''}
+              </div>
+              <div>
+                <label class="field-label">正文要点（每行一条）</label>
+                <textarea id="pptBodyIn" class="input" rows="4" style="resize:vertical;">${escHtml((cur.bullets || []).join('\n'))}</textarea>
+              </div>
+            </div>` : `<div class="ppt-nav-bar">
+              <button class="btn btn-soft btn-sm" id="pptPrev">${svgIcon('chevronLeft', 14)}上一页</button>
+              <span>第 ${curIdx + 1} / ${slides.length} 页（支持键盘左右方向键）</span>
+              <button class="btn btn-soft btn-sm" id="pptNext">下一页${svgIcon('chevronRight', 14)}</button>
+            </div>`}
+          </div>
+        </div>`;
+
+        body.querySelectorAll('[data-sidx]').forEach(el => {
+          el.addEventListener('click', () => { curIdx = Number(el.dataset.sidx); renderPpt(); });
+        });
+
+        document.getElementById('pptToggle').onclick = () => {
+          mode = mode === 'preview' ? 'edit' : 'preview';
+          renderPpt();
+        };
+
+        document.getElementById('pptAddSlide').onclick = () => {
+          slides.splice(curIdx + 1, 0, { title: `新幻灯片 ${slides.length + 1}`, bullets: ['点击编辑添加本页要点'], theme: cur.theme || 'blue' });
+          curIdx++;
+          mode = 'edit';
+          renderPpt();
+        };
+
+        const prevBtn = document.getElementById('pptPrev');
+        const nextBtn = document.getElementById('pptNext');
+        if (prevBtn) prevBtn.onclick = () => { if (curIdx > 0) { curIdx--; renderPpt(); } };
+        if (nextBtn) nextBtn.onclick = () => { if (curIdx < slides.length - 1) { curIdx++; renderPpt(); } };
+
+        const presentBtn = document.getElementById('pptPresent');
+        if (presentBtn) {
+          presentBtn.onclick = () => {
+            const canvas = document.getElementById('pptSlideCanvas');
+            if (canvas.requestFullscreen) canvas.requestFullscreen();
+          };
+        }
+
+        const titleIn = document.getElementById('pptTitleIn');
+        const bodyIn = document.getElementById('pptBodyIn');
+        const themeSel = document.getElementById('pptThemeSel');
+        const delBtn = document.getElementById('pptDelSlide');
+        const syncLivePreview = () => {
+          const canvas = document.getElementById('pptSlideCanvas');
+          canvas.className = `ppt-slide-canvas ppt-theme-${cur.theme}`;
+          canvas.querySelector('.ppt-slide-title').textContent = cur.title || '无标题幻灯片';
+          canvas.querySelector('.ppt-slide-bullets').innerHTML = (cur.bullets || []).filter(Boolean).map(b => `<li><span>${escHtml(b)}</span></li>`).join('');
+          const activeThumb = body.querySelector('.ppt-thumb.active .ppt-thumb-title');
+          if (activeThumb) activeThumb.textContent = cur.title || '无标题';
+        };
+        if (titleIn) titleIn.addEventListener('input', () => { cur.title = titleIn.value; syncLivePreview(); });
+        if (bodyIn) bodyIn.addEventListener('input', () => { cur.bullets = bodyIn.value.split('\n'); syncLivePreview(); });
+        if (themeSel) themeSel.addEventListener('change', () => { cur.theme = themeSel.value; syncLivePreview(); });
+        if (delBtn) delBtn.onclick = () => { slides.splice(curIdx, 1); curIdx = Math.max(0, curIdx - 1); renderPpt(); };
+
+        document.getElementById('pptSave').onclick = async () => {
+          const blob = await buildPptxBlob(slides);
+          await saveHelper(blob, 'PPT 演示文稿');
+        };
+        document.getElementById('pptExport').onclick = async () => {
+          const blob = await buildPptxBlob(slides);
+          triggerBlobDownload(blob, item.name.endsWith('.pptx') ? item.name : item.name + '.pptx');
+        };
+      };
+
+      renderPpt();
+      return;
+    }
+
+    // 4. TEXT / MARKDOWN / CODE Inline Editor
+    if (info.kind === 'text') {
+      const text = new TextDecoder('utf-8').decode(arrayBuffer);
+      toolbar.innerHTML = `
+        <button class="btn btn-primary btn-sm" id="txtSave">${svgIcon('save', 14)}保存到云盘</button>
+        <button class="btn btn-soft btn-sm" id="txtExport">${svgIcon('download', 14)}下载</button>
+        <button class="btn btn-soft btn-icon" id="studioCloseBtn">${svgIcon('x', 16)}</button>
+      `;
+      document.getElementById('studioCloseBtn').onclick = closeStudio;
+      body.innerHTML = `<textarea id="txtEditor" class="text-editor">${escHtml(text)}</textarea>`;
+      const ta = document.getElementById('txtEditor');
+      document.getElementById('txtSave').onclick = async () => {
+        const blob = new Blob([ta.value], { type: 'text/plain; charset=utf-8' });
+        await saveHelper(blob, '文本文档');
+      };
+      document.getElementById('txtExport').onclick = () => {
+        triggerBlobDownload(new Blob([ta.value], { type: 'text/plain; charset=utf-8' }), item.name);
+      };
+      return;
+    }
+
+    // 5. PDF / IMAGE / VIDEO / AUDIO Preview
+    const blobUrl = URL.createObjectURL(new Blob([arrayBuffer], { type: item.type || 'application/octet-stream' }));
+    studioCleanup = () => URL.revokeObjectURL(blobUrl);
+    toolbar.innerHTML = `
+      <button class="btn btn-soft btn-sm" id="mediaDl">${svgIcon('download', 14)}下载原文件</button>
+      <button class="btn btn-soft btn-icon" id="studioCloseBtn">${svgIcon('x', 16)}</button>
+    `;
+    document.getElementById('studioCloseBtn').onclick = closeStudio;
+    document.getElementById('mediaDl').onclick = () => triggerBlobDownload(new Blob([arrayBuffer], { type: item.type }), item.name);
+
+    if (info.kind === 'image') {
+      body.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;"><img src="${blobUrl}" style="max-width:100%;max-height:100%;border-radius:10px;box-shadow:var(--shadow-lg);" /></div>`;
+    } else if (info.kind === 'video') {
+      body.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:#000;"><video src="${blobUrl}" controls autoplay style="max-width:100%;max-height:100%;"></video></div>`;
+    } else if (info.kind === 'audio') {
+      body.innerHTML = `<div class="empty-state"><div style="color:var(--primary);">${svgIcon('audio', 56)}</div><div style="font-weight:700;color:var(--text);">${escHtml(item.name)}</div><audio src="${blobUrl}" controls autoplay style="width:100%;max-width:460px;margin-top:10px;"></audio></div>`;
+    } else if (info.kind === 'pdf') {
+      body.innerHTML = `<iframe src="${blobUrl}" style="flex:1;width:100%;border:none;"></iframe>`;
+    } else {
+      body.innerHTML = `<div class="empty-state"><div>${svgIcon('file', 48)}</div><div>暂不支持在线预览此格式，请点击右上角下载原文件</div></div>`;
+    }
   }
 
-  // Boot
-  bindEvents();
-  renderThemeAndAuth();
-  if (window.lucide) lucide.createIcons();
-  loadFiles();
+  // ==================== Create New Office / Text / Folder ====================
+  function handleCreateNew(type) {
+    document.getElementById('newMenu').classList.remove('open');
+    const defaults = {
+      docx: { title: '新建 Word 文档', placeholder: '例如：会议纪要.docx', ext: '.docx' },
+      xlsx: { title: '新建 Excel 表格', placeholder: '例如：数据统计.xlsx', ext: '.xlsx' },
+      pptx: { title: '新建 PPT 演示文稿', placeholder: '例如：项目汇报.pptx', ext: '.pptx' },
+      txt:  { title: '新建文本 / Markdown', placeholder: '例如：笔记.md', ext: '.md' },
+      folder: { title: '新建文件夹', placeholder: '例如：工作资料', ext: '' }
+    };
+    const cfg = defaults[type];
+    openPrompt({
+      title: cfg.title,
+      bodyHtml: `<label class="field-label">名称</label><input id="newNameInput" class="input" placeholder="${cfg.placeholder}" />`,
+      okText: '立即创建',
+      onOk: async (mask) => {
+        let name = mask.querySelector('#newNameInput').value.trim();
+        if (!name) { toast('请输入名称', 'err'); return true; }
+        if (cfg.ext && !name.includes('.')) name += cfg.ext;
+
+        if (type === 'folder') {
+          if (state.isLocalPreview) {
+            state.demoItems.push({ id: 'demo-f-' + Date.now(), name, parentId: state.currentParentId, isFolder: true, size: 0, createdAt: Date.now(), isProtected: false });
+            await loadAllData();
+            toast('文件夹已创建', 'ok');
+            return;
+          }
+          const res = await apiFetch('folder/create', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, parentId: state.currentParentId })
+          });
+          if (!res.ok) { toast('创建文件夹失败', 'err'); return true; }
+          await loadAllData();
+          toast('文件夹已创建', 'ok');
+          return;
+        }
+
+        try {
+          let blob, mime;
+          if (type === 'docx') {
+            blob = await buildDocxBlob([{ type: 'h1', text: name.replace(/\.docx$/i, '') }, { type: 'p', text: '在此开始撰写您的文档内容...' }]);
+            mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          } else if (type === 'xlsx') {
+            const XLSX = await waitForLib('XLSX', 6000);
+            if (!XLSX) throw new Error('SheetJS 引擎尚未加载完成');
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet([['列 A', '列 B', '列 C', '列 D'], ['', '', '', '']]);
+            XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+            blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+          } else if (type === 'pptx') {
+            blob = await buildPptxBlob([{ title: name.replace(/\.pptx$/i, ''), bullets: ['第一条核心观点', '第二条核心观点'], theme: 'blue' }]);
+            mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+          } else {
+            blob = new Blob([`# ${name.replace(/\.\w+$/, '')}\n\n`], { type: 'text/plain; charset=utf-8' });
+            mime = 'text/plain; charset=utf-8';
+          }
+          const created = await uploadSingleBlob(blob, name, mime, false);
+          toast(`已创建 ${name}`, 'ok');
+          if (created) openItem(created);
+        } catch (err) {
+          toast('创建失败：' + err.message, 'err');
+          return true;
+        }
+      }
+    });
+  }
+
+  // ==================== Upload & E2EE Upload ====================
+  async function handleFilesUpload(fileList, encrypted = false) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+
+    const doUpload = async (passphrase = null) => {
+      for (const f of files) {
+        try {
+          let blob = f;
+          if (encrypted && passphrase) {
+            const plainBuf = await f.arrayBuffer();
+            const encBytes = await encryptBuffer(plainBuf, passphrase);
+            blob = new Blob([encBytes], { type: 'application/octet-stream' });
+          }
+          await uploadSingleBlob(blob, f.name, f.type || 'application/octet-stream', encrypted);
+          toast(`已上传：${f.name}${encrypted ? ' (E2EE)' : ''}`, 'ok');
+        } catch (err) {
+          toast(`上传失败 ${f.name}：${err.message}`, 'err');
+        }
+      }
+    };
+
+    if (encrypted) {
+      openPrompt({
+        title: `端到端加密上传（${files.length} 个文件）`,
+        bodyHtml: `<div>
+          <label class="field-label">设置本地加密口令（使用 PBKDF2 + AES-256-GCM 加密，请牢记口令）</label>
+          <input type="password" id="encUpPwd" class="input" placeholder="输入自定义加密口令" />
+        </div>`,
+        okText: '本地加密并上传',
+        onOk: async (mask) => {
+          const pwd = mask.querySelector('#encUpPwd').value;
+          if (!pwd || pwd.length < 4) { toast('请设置至少 4 位加密口令', 'err'); return true; }
+          await doUpload(pwd);
+        }
+      });
+    } else {
+      await doUpload(null);
+    }
+  }
+
+  // ==================== Auth ====================
+  function promptAdminLogin() {
+    if (state.isAuthed) {
+      state.token = '';
+      state.isAuthed = false;
+      localStorage.removeItem('ikimi_token_v2');
+      updateAuthUI();
+      loadAllData();
+      toast('已退出管理员模式');
+      return;
+    }
+    openPrompt({
+      title: '管理员登录',
+      bodyHtml: `<div>
+        <label class="field-label">管理员密码（将签发 7 天 HMAC-SHA256 令牌）</label>
+        <input type="password" id="adminPwdInput" class="input" placeholder="请输入管理员密码" />
+      </div>`,
+      okText: '登录',
+      onOk: async (mask) => {
+        const pwd = mask.querySelector('#adminPwdInput').value;
+        if (!pwd) return true;
+        if (state.isLocalPreview) {
+          if (pwd === 'ikimi520') {
+            state.token = 'DEMO_ADMIN_TOKEN';
+            state.isAuthed = true;
+            localStorage.setItem('ikimi_token_v2', state.token);
+            updateAuthUI();
+            await loadAllData();
+            toast('管理员登录成功（演示模式）', 'ok');
+            return;
+          }
+          toast('演示模式密码为 ikimi520', 'err');
+          return true;
+        }
+        const res = await apiFetch('auth/verify', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd })
+        });
+        if (!res.ok) { toast('密码错误', 'err'); return true; }
+        const data = await res.json();
+        state.token = data.token;
+        state.isAuthed = true;
+        localStorage.setItem('ikimi_token_v2', data.token);
+        updateAuthUI();
+        await loadAllData();
+        toast('管理员登录成功', 'ok');
+      }
+    });
+  }
+
+  // ==================== Event Wiring ====================
+  function updateCategoryNav() {
+    document.querySelectorAll('#catNav .nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cat === state.category);
+    });
+  }
+
+  function bindEvents() {
+    document.getElementById('btnTheme').onclick = () => {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      localStorage.setItem('ikimi_theme', state.dark ? 'dark' : 'light');
+      render();
+    };
+    document.getElementById('btnViewToggle').onclick = () => {
+      state.viewMode = state.viewMode === 'grid' ? 'list' : 'grid';
+      localStorage.setItem('ikimi_view', state.viewMode);
+      render();
+    };
+    document.getElementById('btnRefresh').onclick = () => { loadAllData(); toast('已刷新'); };
+    document.getElementById('btnSync').onclick = async () => {
+      if (state.isLocalPreview) { toast('演示模式无需同步 R2 桶'); return; }
+      if (!state.isAuthed) { toast('请先登录管理员', 'err'); promptAdminLogin(); return; }
+      const res = await apiFetch('sync');
+      if (res.ok) {
+        const d = await res.json();
+        toast(`同步完成，新增索引 ${d.addedCount || 0} 个对象`, 'ok');
+        loadAllData();
+      } else toast('同步失败', 'err');
+    };
+    document.getElementById('btnAuth').onclick = promptAdminLogin;
+    document.getElementById('btnMobileMenu').onclick = () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    };
+
+    // Category filter
+    document.querySelectorAll('#catNav .nav-item').forEach(btn => {
+      btn.onclick = () => {
+        state.category = btn.dataset.cat;
+        updateCategoryNav();
+        document.getElementById('sidebar').classList.remove('open');
+        render();
+      };
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    // New dropdown
+    const newMenu = document.getElementById('newMenu');
+    document.getElementById('btnNewMenu').onclick = (e) => {
+      e.stopPropagation();
+      newMenu.classList.toggle('open');
+    };
+    document.addEventListener('click', () => newMenu.classList.remove('open'));
+    newMenu.querySelectorAll('[data-new]').forEach(b => {
+      b.onclick = () => handleCreateNew(b.dataset.new);
+    });
+
+    // Uploads
+    const fNorm = document.getElementById('fileInputNormal');
+    const fEnc = document.getElementById('fileInputEnc');
+    document.getElementById('btnUploadNormal').onclick = () => fNorm.click();
+    document.getElementById('btnUploadEnc').onclick = () => fEnc.click();
+    fNorm.onchange = () => { handleFilesUpload(fNorm.files, false); fNorm.value = ''; };
+    fEnc.onchange = () => { handleFilesUpload(fEnc.files, true); fEnc.value = ''; };
+
+    // Drag & drop
+    const overlay = document.getElementById('dropOverlay');
+    window.addEventListener('dragover', (e) => { e.preventDefault(); overlay.classList.add('show'); });
+    overlay.addEventListener('dragleave', (e) => { if (e.target === overlay) overlay.classList.remove('show'); });
+    overlay.addEventListener('drop', (e) => {
+      e.preventDefault();
+      overlay.classList.remove('show');
+      if (e.dataTransfer?.files?.length) handleFilesUpload(e.dataTransfer.files, false);
+    });
+
+    // Batch actions
+    document.getElementById('btnClearSel').onclick = () => { state.selectedIds.clear(); render(); };
+    document.getElementById('btnBatchCopy').onclick = () => {
+      state.clipboard = { mode: 'copy', ids: [...state.selectedIds] };
+      toast(`已复制 ${state.clipboard.ids.length} 项，进入目标目录点击粘贴`);
+      updateBatchBar();
+    };
+    document.getElementById('btnBatchCut').onclick = () => {
+      state.clipboard = { mode: 'cut', ids: [...state.selectedIds] };
+      toast(`已剪切 ${state.clipboard.ids.length} 项，进入目标目录点击粘贴`);
+      updateBatchBar();
+    };
+    document.getElementById('btnPaste').onclick = async () => {
+      if (!state.clipboard) return;
+      const { mode, ids } = state.clipboard;
+      for (const id of ids) {
+        if (state.isLocalPreview) {
+          const item = state.demoItems.find(x => x.id === id);
+          if (!item) continue;
+          if (mode === 'cut') item.parentId = state.currentParentId;
+          else if (!item.isFolder) {
+            const nid = 'demo-cp-' + Math.random().toString(36).slice(2, 8);
+            state.demoItems.push({ ...item, id: nid, parentId: state.currentParentId, uploadedAt: Date.now() });
+            if (state.demoBlobs.has(id)) state.demoBlobs.set(nid, state.demoBlobs.get(id));
+          }
+        } else {
+          await apiFetch(mode === 'cut' ? 'move' : 'copy', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, targetParentId: state.currentParentId })
+          });
+        }
+      }
+      state.clipboard = null;
+      state.selectedIds.clear();
+      toast(mode === 'cut' ? '已移动到当前目录' : '已复制到当前目录', 'ok');
+      await loadAllData();
+    };
+    document.getElementById('btnBatchLock').onclick = async () => {
+      if (!state.isAuthed) { toast('上锁/解锁需要管理员权限', 'err'); promptAdminLogin(); return; }
+      const ids = [...state.selectedIds];
+      const first = state.allItems.find(x => x.id === ids[0]);
+      const protect = !(first && first.isProtected);
+      if (state.isLocalPreview) {
+        state.demoItems.forEach(x => { if (ids.includes(x.id)) x.isProtected = protect; });
+      } else {
+        await apiFetch('auth/protect', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids, protect })
+        });
+      }
+      state.selectedIds.clear();
+      toast(protect ? '已上锁保护' : '已解除锁定', 'ok');
+      await loadAllData();
+    };
+    document.getElementById('btnBatchDel').onclick = () => deleteItems([...state.selectedIds]);
+
+    // Close studio on Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('studioModal').classList.contains('open')) closeStudio();
+    });
+  }
+
+  // ==================== Boot ====================
+  async function boot() {
+    if (state.dark) document.documentElement.classList.add('dark');
+    hydrateStaticIcons();
+    bindEvents();
+    await checkAuthStatus();
+    await loadAllData();
+  }
+
+  boot();
 })();
 </script>
 </body>
