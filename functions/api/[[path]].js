@@ -1,11 +1,11 @@
 /**
- * IKIMI Drive Pro — Cloudflare Pages Functions Backend (R2 + Hardened HMAC Auth + Recursive ACL + E2EE Metadata)
+ * IKIMI Drive Pro — Cloudflare Pages Functions Backend (R2 + Hardened HMAC Auth + Recursive ACL + E2EE + Office Online Save)
  * 100% 兼容原有 R2 绑定 (env.BUCKET) 与 .ikimi_db.json 数据格式
  *
  * 推荐在 Cloudflare Pages/Workers 设置环境变量（Variables & Secrets）：
  *   - ADMIN_PASSWORD : 管理员登录密码（强烈建议设置，未设置时兼容旧版密码）
  *   - TOKEN_SECRET   : 用于签发 HMAC-SHA256 会话令牌的随机密钥（未设置时自动基于密码派生）
- *   - REQUIRE_AUTH_WRITE : 设为 "true" 时，所有上传/建目录/重命名/复制均需先登录管理员
+ *   - REQUIRE_AUTH_WRITE : 设为 "true" 时，所有上传/建目录/重命名/编辑保存/复制均需先登录管理员
  */
 
 const LEGACY_B64 = "aWtpbWk1MjA=";
@@ -319,7 +319,11 @@ export async function onRequest(context) {
           mp4: "video/mp4", webm: "video/webm", ogg: "video/ogg",
           mp3: "audio/mpeg", wav: "audio/wav", flac: "audio/flac", aac: "audio/aac",
           pdf: "application/pdf", txt: "text/plain; charset=utf-8", md: "text/plain; charset=utf-8",
-          json: "application/json", js: "application/javascript"
+          csv: "text/csv; charset=utf-8", json: "application/json", js: "application/javascript",
+          docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          xls: "application/vnd.ms-excel",
+          pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
         };
         if (mimeMap[ext]) headers.set("Content-Type", mimeMap[ext]);
       }
@@ -395,6 +399,40 @@ export async function onRequest(context) {
     item.name = name || item.name;
     item.size = bytes.length;
     item.uploadedAt = Date.now();
+    await saveDB(env, db);
+    return jsonResp({ file: item }, 200, corsHeaders);
+  }
+
+  // 12b. 覆盖保存二进制 / Office (.docx/.xlsx/.pptx) / 重加密文件
+  if (path === "file/replace" && request.method === "POST") {
+    if (requireWriteAuth && !isAuthed) return jsonResp({ error: "AUTH_REQUIRED" }, 403, corsHeaders);
+    const formData = await request.formData();
+    const id = formData.get("id");
+    const file = formData.get("file");
+    if (!id || !file) return jsonResp({ error: "INVALID_PARAMS" }, 400, corsHeaders);
+
+    const db = await getDB(env);
+    const item = db.items.find(i => i.id === id);
+    if (!item) return new Response("Not Found", { status: 404, headers: corsHeaders });
+    if (isProtectedRecursive(db, item) && !isAuthed) return jsonResp({ error: "LOCKED_FILE" }, 403, corsHeaders);
+
+    const isEncParam = formData.get("isEncrypted");
+    const isEncrypted = isEncParam !== null ? isEncParam === "true" : Boolean(item.isEncrypted);
+    const newName = formData.get("name");
+    const contentType = isEncrypted
+      ? "application/octet-stream"
+      : (item.type || file.type || "application/octet-stream");
+
+    await env.BUCKET.put(id, file.stream(), {
+      httpMetadata: { contentType }
+    });
+
+    if (newName && String(newName).trim()) item.name = String(newName).trim();
+    item.size = file.size;
+    item.uploadedAt = Date.now();
+    item.isEncrypted = isEncrypted;
+    if (isEncrypted) item.encAlgo = "AES-256-GCM-PBKDF2";
+
     await saveDB(env, db);
     return jsonResp({ file: item }, 200, corsHeaders);
   }
